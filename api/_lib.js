@@ -86,7 +86,7 @@ export function httpError(status, message) {
 }
 
 // Chama o Claude com visão e força a resposta estruturada (JSON) via tool use.
-export async function claudeJSON({ photo, prompt, tool, maxTokens = 1500 }) {
+export async function claudeJSON({ photo, prompt, tool, maxTokens = 3000 }) {
   const key = (process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) throw httpError(500, "Servidor sem ANTHROPIC_API_KEY configurada.");
 
@@ -122,8 +122,12 @@ export async function claudeJSON({ photo, prompt, tool, maxTokens = 1500 }) {
     throw new Error(`Anthropic ${r.status}: ${txt.slice(0, 300)}`);
   }
   const json = await r.json();
+  if (json.stop_reason === "max_tokens") throw new Error("Resposta da IA cortada (max_tokens).");
   const block = (json.content || []).find((b) => b.type === "tool_use" && b.name === tool.name);
-  if (block && block.input) return block.input;
+  if (block && block.input) {
+    Object.defineProperty(block.input, "__meta", { value: { stop: json.stop_reason, keys: Object.keys(block.input) }, enumerable: false });
+    return block.input;
+  }
   // Plano B: JSON escrito no texto da resposta.
   const text = (json.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
   const m = text.match(/\{[\s\S]*\}/);

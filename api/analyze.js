@@ -164,7 +164,11 @@ export default async function handler(req, res) {
     if (!wanted.length) wanted = [1, 2, 3];
 
     const settled = await Promise.allSettled(
-      wanted.map((n) => claudeJSON({ photo, prompt: TESTS[n].prompt, tool: TESTS[n].tool }).then((d) => clean(n, d, mode)))
+      wanted.map((n) => claudeJSON({ photo, prompt: TESTS[n].prompt, tool: TESTS[n].tool }).then((d) => {
+        const out = clean(n, d, mode);
+        if (req.body.debug) out._debug = { ...(d.__meta || {}), raw: JSON.stringify(d).slice(0, 1500) };
+        return out;
+      }))
     );
 
     const data = {};
