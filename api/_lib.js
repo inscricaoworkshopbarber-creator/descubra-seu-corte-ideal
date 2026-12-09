@@ -95,13 +95,13 @@ export async function claudeJSON({ photo, prompt, tool, maxTokens = 1500 }) {
       model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
       max_tokens: maxTokens,
       tools: [tool],
-      tool_choice: { type: "tool", name: tool.name },
+      tool_choice: { type: "auto" },
       messages: [
         {
           role: "user",
           content: [
             { type: "image", source: { type: "base64", media_type: photo.mimeType, data: photo.data } },
-            { type: "text", text: prompt + "\n\nEntregue a resposta preenchendo a ferramenta " + tool.name + " (é o seu JSON)." },
+            { type: "text", text: prompt + "\n\nObrigatório: entregue a resposta chamando a ferramenta " + tool.name + " (ela é o seu JSON). Não escreva nada fora dela." },
           ],
         },
       ],
@@ -116,9 +116,15 @@ export async function claudeJSON({ photo, prompt, tool, maxTokens = 1500 }) {
     throw new Error(`Anthropic ${r.status}: ${txt.slice(0, 300)}`);
   }
   const json = await r.json();
-  const block = (json.content || []).find((b) => b.type === "tool_use");
-  if (!block || !block.input) throw new Error("Resposta sem JSON estruturado.");
-  return block.input;
+  const block = (json.content || []).find((b) => b.type === "tool_use" && b.name === tool.name);
+  if (block && block.input) return block.input;
+  // Plano B: JSON escrito no texto da resposta.
+  const text = (json.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
+  const m = text.match(/\{[\s\S]*\}/);
+  if (m) {
+    try { return JSON.parse(m[0]); } catch (_) {}
+  }
+  throw new Error("Resposta sem JSON estruturado.");
 }
 
 export function clampPct(n) {
