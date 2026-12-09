@@ -103,6 +103,16 @@ function buildTests(mode) {
   };
 }
 
+// A IA às vezes devolve listas como texto JSON; aceita os dois jeitos.
+function asArray(v) {
+  if (Array.isArray(v)) return v;
+  if (typeof v === "string") {
+    try { const p = JSON.parse(v); if (Array.isArray(p)) return p; } catch (_) {}
+    return v.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
+  }
+  return [];
+}
+
 function clean(n, d, mode) {
   const nc = (x) => normalizeCut(x, mode.cuts);
   if (n === 1) {
@@ -117,8 +127,8 @@ function clean(n, d, mode) {
       secondOptionCut: nc(d.secondOptionCut),
       secondOptionPercent: clampPct(d.secondOptionPercent),
       secondOptionWhen: String(d.secondOptionWhen || ""),
-      topCuts: (d.topCuts || []).map((t) => ({ cut: nc(t.cut), matchPercent: clampPct(t.matchPercent) })).filter((t) => t.cut).slice(0, 3),
-      avoidCuts: (d.avoidCuts || [])
+      topCuts: asArray(d.topCuts).map((t) => (typeof t === "string" ? { cut: nc(t), matchPercent: null } : { cut: nc(t.cut), matchPercent: clampPct(t.matchPercent) })).filter((t) => t.cut).slice(0, 3),
+      avoidCuts: asArray(d.avoidCuts)
         .map((a) => (typeof a === "string" ? { cut: nc(a), reason: "" } : { cut: nc(a.cut), reason: String(a.reason || "") }))
         .filter((a) => a.cut).slice(0, 2),
       finish: String(d.finish || d.idealBeard || ""),
@@ -128,12 +138,12 @@ function clean(n, d, mode) {
   if (n === 2) {
     return {
       skinUndertone: d.skinUndertone,
-      bestColors: (d.bestColors || []).slice(0, 5).map((c) => ({
+      bestColors: asArray(d.bestColors).slice(0, 5).map((c) => (typeof c === "string" ? { name: c } : c)).map((c) => ({
         name: String(c.name || ""),
         garment: String(c.garment || ""),
         hex: /^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#b3121f",
       })),
-      avoidColors: (d.avoidColors || []).slice(0, 3).map(String),
+      avoidColors: asArray(d.avoidColors).slice(0, 3).map(String),
     };
   }
   return {
