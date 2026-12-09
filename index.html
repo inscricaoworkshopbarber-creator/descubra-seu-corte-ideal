@@ -176,6 +176,25 @@
   .avoid-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
   .avoid-list b { display: block; }
   .script { font-size: 16px; line-height: 1.55; border-left: 3px solid var(--gold); padding-left: 12px; margin: 6px 0 12px; white-space: pre-line; }
+  .benefits { list-style: none; padding: 0; margin: 0 auto 16px; max-width: 420px; display: grid; gap: 10px; }
+  .benefits li { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; font-weight: 600; }
+  .benefits svg { width: 22px; height: 22px; flex: none; color: var(--gold); }
+  .price { max-width: 420px; margin: 0 auto; text-align: center; border: 2px solid var(--gold); border-radius: 14px; padding: 14px; background: var(--surface); }
+  .price .tag { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--gold); }
+  .price .value { font-family: var(--serif); font-size: 40px; font-weight: 800; line-height: 1.1; margin: 4px 0; }
+  .price .value small { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--muted); }
+  .price p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .linklike { background: none; border: 0; color: var(--gold); text-decoration: underline; font-weight: 600; min-height: 40px; }
+  .code-row { display: flex; gap: 8px; margin-top: 10px; }
+  .code-row input {
+    flex: 1 1 auto; min-width: 0; font: inherit; font-size: 17px; letter-spacing: .08em; text-transform: uppercase;
+    padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .code-row input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .locked { border: 2px solid var(--gold); }
+  .locked .lock-list { margin: 8px 0 12px; padding-left: 18px; color: var(--muted); }
+  .access-box { max-width: 420px; margin: 0 auto 16px; }
+  .ok-note { color: var(--gold); font-weight: 700; font-size: 14px; margin-top: 8px; }
   .toast {
     position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600;
@@ -200,7 +219,35 @@
     <p class="sub">Consultoria completa com IA — para ela, para ele e para as crianças.</p>
     <p class="promise">Veja em você, antes de cortar</p>
 
-    <div id="modeStep">
+    <section id="salesBox" aria-label="O que você recebe">
+      <ul class="benefits">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="9"/></svg><span>Formato do rosto</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg><span>Corte ideal com MATCH e motivo</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/></svg><span>Cores que valorizam você</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span id="benefit4">Barba ideal (Masculino) · Acabamento ideal (Feminino) · Corte ideal para criança (Infantil)</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Seu rosto em 12 cortes, para ver antes de decidir</span></li>
+      </ul>
+      <div class="price">
+        <div class="tag">PAGAMENTO ÚNICO</div>
+        <div class="value">R$ 19,90 <small>sem mensalidade</small></div>
+        <p>Para ela, para ele e para as crianças, no mesmo acesso.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" id="btnBuy" href="#" target="_blank" rel="noopener">Quero descobrir meu corte — R$ 19,90</a>
+        <button class="outline" id="btnHaveAccess" type="button">Já comprei, quero acessar</button>
+        <button class="linklike" id="btnFree" type="button">Ver meu formato de rosto grátis</button>
+      </div>
+    </section>
+
+    <div class="access-box" id="accessBox" hidden>
+      <p class="step-title">Seu código de acesso</p>
+      <div class="code-row">
+        <input id="codeInput" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="Código do e-mail da compra" aria-label="Código de acesso">
+      </div>
+      <p class="fine">Você recebe o código por e-mail depois do pagamento.</p>
+    </div>
+
+    <div id="modeStep" hidden>
       <p class="step-title">Para quem é a análise?</p>
       <div class="modes" role="radiogroup" aria-label="Para quem é a análise">
         <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="masculino">Masculino</button>
@@ -302,6 +349,24 @@
       </div>
     </section>
 
+    <section class="card locked" id="secLocked" hidden>
+      <h2>Seu resultado completo está pronto</h2>
+      <p>Seu formato é <b id="lockedShape"></b>. Para ver seu corte ideal, cores e grade completa, use o código enviado após a compra.</p>
+      <ul class="lock-list">
+        <li>Corte ideal com MATCH e segunda opção</li>
+        <li>Cortes a evitar, com o motivo</li>
+        <li>Cores que valorizam você</li>
+        <li id="lockedFinish">Barba ideal</li>
+        <li>Grade com você em 12 cortes</li>
+      </ul>
+      <div class="code-row">
+        <input id="unlockInput" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="Seu código de acesso" aria-label="Código de acesso">
+      </div>
+      <button class="primary" id="btnUnlock" type="button" style="width:100%;margin-top:10px">Liberar meu resultado</button>
+      <p class="error" id="unlockError" role="alert" hidden></p>
+      <a class="btn outline" id="btnBuy2" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:10px">Ainda não comprei — R$ 19,90</a>
+    </section>
+
     <section class="card" id="secSecond" hidden>
       <div class="label" style="margin-bottom:6px">Segunda opção</div>
       <div class="second-head">
@@ -357,7 +422,7 @@
       </div>
     </section>
 
-    <div class="footer-actions">
+    <div class="footer-actions" id="footerActions">
       <button class="primary" id="btnBarber" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
         <span id="barberLabel">Levar pro barbeiro</span>
@@ -408,10 +473,37 @@
   let grid = null;         // { imageUrl, cuts }
   let gridCtrl = null;
   let gridEnabled = true;   // o servidor diz se a grade está ligada
+  let checkoutUrl = null;   // link do checkout da Greenn (variável no servidor)
   fetch("/api/config").then((r) => r.json()).then((c) => {
     gridEnabled = c.gridEnabled !== false;
+    checkoutUrl = c.checkoutUrl || null;
+    ["btnBuy", "btnBuy2"].forEach((id) => { if (checkoutUrl) $(id).href = checkoutUrl; });
     if (!$("result").hidden) renderResult(true);
   }).catch(() => {});
+
+  // Acesso: "free" (só o formato do rosto) ou "full" (com código válido).
+  let access = "free";
+  const CODE_KEY = "barone_corte_codigo";
+  function savedCode() { try { return localStorage.getItem(CODE_KEY) || ""; } catch (_) { return ""; } }
+  function saveCode(c) { try { localStorage.setItem(CODE_KEY, c); } catch (_) {} }
+  function forgetCode() { try { localStorage.removeItem(CODE_KEY); } catch (_) {} }
+  let accessCode = savedCode();
+
+  function onBuyClick(e) {
+    if (!checkoutUrl) { e.preventDefault(); toast("Link de compra em breve."); }
+  }
+  $("btnBuy").addEventListener("click", onBuyClick);
+  $("btnBuy2").addEventListener("click", onBuyClick);
+
+  function openFlow(withCode) {
+    show($("salesBox"), false);
+    show($("accessBox"), withCode);
+    if (withCode) $("codeInput").value = accessCode;
+    show($("modeStep"));
+    $("modeStep").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("btnHaveAccess").onclick = () => openFlow(true);
+  $("btnFree").onclick = () => openFlow(false);
 
   /* ---------- Para quem é ---------- */
   const modeBtns = Array.from(document.querySelectorAll("[data-mode]"));
@@ -421,6 +513,7 @@
     const ready = !!mode;
     show($("selfieStep"), ready);
     show($("kidBox"), ready && M().kid);
+    $("lockedFinish").textContent = mode === "masculino" ? "Barba ideal" : mode ? "Acabamento ideal" : "Barba ou acabamento ideal";
     if (!M().kid) $("kidConsent").checked = false;
     hideError();
   }
@@ -529,9 +622,13 @@
     setStage("analyzing");
     $("analyzing").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode });
+      const typed = $("accessBox").hidden ? "" : $("codeInput").value.trim();
+      const code = typed || "";
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, code });
       raw = out.data || {};
       failed = out.failedTests || [];
+      access = out.access === "full" ? "full" : "free";
+      if (access === "full") { accessCode = code; saveCode(code); }
       grid = null;
       renderResult();
     } catch (e) {
@@ -546,7 +643,7 @@
     btn.disabled = true; btn.textContent = "Analisando…";
     show($("resultError"), false);
     try {
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, tests: failed });
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, tests: failed, code: accessCode });
       Object.assign(raw, out.data || {});
       failed = out.failedTests || [];
       renderResult(true);
@@ -580,7 +677,28 @@
     return { t1, t2, best, bestPct, second, secondPct, bestReason, secondWhen };
   }
 
+  function renderFree(keepScroll) {
+    const f = raw.free || {};
+    show($("home"), false);
+    show($("result"));
+    ["heroSec", "partialBanner", "resultError", "secSecond", "secAvoid", "secColors", "secScript", "secGrid", "btnBarber", "btnWa", "btnCopy"].forEach((id) => show($(id), false));
+    show($("secFace"));
+    $("faceShape").textContent = cap(f.faceShape);
+    $("faceReason").textContent = f.faceShapeReason || "";
+    show($("faceThird"), false);
+    $("finishLabel").parentElement.hidden = true;
+    show($("secLocked"));
+    $("lockedShape").textContent = f.faceShape || "";
+    $("unlockInput").value = accessCode || "";
+    show($("unlockError"), false);
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+
   function renderResult(keepScroll) {
+    if (access !== "full") return renderFree(keepScroll);
+    show($("secLocked"), false);
+    ["btnBarber", "btnWa", "btnCopy"].forEach((id) => show($(id)));
+    $("finishLabel").parentElement.hidden = false;
     const m = merged();
     show($("home"), false);
     show($("result"));
@@ -716,7 +834,7 @@
     try {
       const out = await postJSON("/api/grid", {
         image: photo.b64, mimeType: "image/jpeg",
-        faceShape: m.t1.faceShape, bestCut: m.best, bestPercent: m.bestPct, mode,
+        faceShape: m.t1.faceShape, bestCut: m.best, bestPercent: m.bestPct, mode, code: accessCode,
       }, gridCtrl.signal);
       grid = { imageUrl: out.imageUrl, cuts: out.cuts };
     } catch (e) {
@@ -803,6 +921,28 @@
     }
   };
 
+  $("btnUnlock").onclick = async () => {
+    const code = $("unlockInput").value.trim();
+    const btn = $("btnUnlock");
+    show($("unlockError"), false);
+    if (!code) { $("unlockError").textContent = "Digite o código enviado no e-mail da compra."; show($("unlockError")); return; }
+    if (!photo) return;
+    btn.disabled = true; btn.textContent = "Liberando…";
+    try {
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, code });
+      raw = out.data || {};
+      failed = out.failedTests || [];
+      access = "full"; accessCode = code; saveCode(code);
+      grid = null;
+      renderResult();
+    } catch (e) {
+      $("unlockError").textContent = e.message; show($("unlockError"));
+      if (/inválido/i.test(e.message)) forgetCode();
+    } finally {
+      btn.disabled = false; btn.textContent = "Liberar meu resultado";
+    }
+  };
+
   $("btnCopyScript").onclick = async () => {
     const btn = $("btnCopyScript");
     if (await copyText($("scriptText").textContent)) {
@@ -815,6 +955,7 @@
     if (gridCtrl) gridCtrl.abort();
     photo = null; raw = {}; failed = []; grid = null; gridCtrl = null;
     mode = null; markChecked(modeBtns, null); markChecked(kidBtns, null);
+    access = "free"; show($("salesBox")); show($("accessBox"), false); show($("modeStep"), false); show($("secLocked"), false);
     show($("kidModes"), false); $("kidConsent").checked = false; applyMode();
     inCam.value = ""; inGal.value = "";
     $("preview").removeAttribute("src");

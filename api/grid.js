@@ -2,7 +2,7 @@
 // uma imagem texto-para-imagem 4×3 com os 12 cortes, na ordem fixa.
 // Nada é salvo: a imagem volta como data URL direto pro celular do usuário.
 import {
-  getMode, FACE_SHAPES_EN, readPhoto, claudeJSON, normalizeCut, clampPct, sendError, httpError,
+  getMode, hasAccess, FACE_SHAPES_EN, readPhoto, claudeJSON, normalizeCut, clampPct, sendError, httpError,
 } from "./_lib.js";
 
 const DESCRIBE_TOOL = {
@@ -123,6 +123,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
   try {
     const photo = readPhoto(req.body);
+    if (!hasAccess(req.body.code)) throw httpError(403, "A grade é liberada com o código de acesso enviado após a compra.");
     const faceShape = String(req.body.faceShape || "");
     const mode = getMode(req.body.mode);
     const bestCut = normalizeCut(req.body.bestCut, mode.cuts);

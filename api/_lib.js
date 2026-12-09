@@ -79,6 +79,23 @@ export function readPhoto(body) {
   return { data: image, mimeType };
 }
 
+// Códigos de acesso ficam só no servidor (variável ACCESS_CODES, separados por vírgula).
+// Sem nenhum código configurado, nada é liberado (falha fechada).
+export function hasAccess(code) {
+  const norm = (x) => String(x || "").trim().toUpperCase().replace(/\s+/g, "");
+  const given = norm(code);
+  if (!given) return false;
+  const codes = String(process.env.ACCESS_CODES || "").split(",").map(norm).filter(Boolean);
+  let ok = false;
+  for (const c of codes) {
+    if (c.length !== given.length) continue;
+    let diff = 0;
+    for (let i = 0; i < c.length; i++) diff |= c.charCodeAt(i) ^ given.charCodeAt(i);
+    if (diff === 0) ok = true;
+  }
+  return ok;
+}
+
 export function httpError(status, message) {
   const e = new Error(message);
   e.status = status;

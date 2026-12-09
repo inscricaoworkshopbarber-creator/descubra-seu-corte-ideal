@@ -25,6 +25,15 @@ dev-server.js     → servidor local opcional
 
 As chaves ficam só no servidor. O `index.html` não tem chave nenhuma e não tem tela de ajustes.
 
+## Trava de acesso (venda pela Greenn)
+
+- Sem código: a pessoa vê grátis só o formato do rosto.
+- Com código válido: corte com MATCH, cores, barba/acabamento e grade.
+- A checagem é feita no servidor. Cadastre na Vercel:
+  - `ACCESS_CODES` — um ou mais códigos, separados por vírgula (ex.: `BARONE-7K4Q`)
+  - `GREENN_CHECKOUT_URL` — link do checkout da Greenn
+- Depois de mudar essas variáveis, faça Redeploy.
+
 ## Rodar no computador
 
 ```

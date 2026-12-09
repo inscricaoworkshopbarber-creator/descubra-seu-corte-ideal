@@ -2,7 +2,7 @@
 // roda os 3 testes em paralelo e devolve JSON.
 // A foto não é salva em lugar nenhum: fica só na memória desta requisição.
 import {
-  FACE_SHAPES, getMode, cutListText, readPhoto, claudeJSON, safeDetail, clampPct, normalizeCut, sendError, httpError,
+  FACE_SHAPES, getMode, cutListText, hasAccess, readPhoto, claudeJSON, safeDetail, clampPct, normalizeCut, sendError, httpError,
 } from "./_lib.js";
 
 const pct = { type: "integer", minimum: 0, maximum: 100 };
@@ -111,6 +111,29 @@ function asArray(v) {
   return [];
 }
 
+// Teste grátis: só o formato do rosto (mais curto e mais barato).
+function freeTest(mode) {
+  return {
+    prompt:
+      `Analise esta foto de ${mode.subjectPt} de frente. Determine apenas o formato do rosto (oval, redondo, quadrado, retangular, triangular, triangular invertido ou diamante) e justifique em 1 ou 2 frases curtas, com testa, maçãs do rosto e mandíbula.` +
+      (mode.kid ? " Linguagem simples, para os pais." : "") +
+      " Português do Brasil. Em faceVisible, diga se há um rosto humano visível e analisável na foto. Não invente o que não dá pra ver.",
+    tool: {
+      name: "formato_rosto",
+      description: "Formato do rosto (versão grátis).",
+      input_schema: {
+        type: "object",
+        properties: {
+          faceVisible: { type: "boolean" },
+          faceShape: { type: "string", enum: FACE_SHAPES },
+          faceShapeReason: { type: "string" },
+        },
+        required: ["faceVisible", "faceShape", "faceShapeReason"],
+      },
+    },
+  };
+}
+
 function clean(n, d, mode) {
   const nc = (x) => normalizeCut(x, mode.cuts);
   if (n === 1) {
@@ -165,6 +188,21 @@ export default async function handler(req, res) {
   try {
     const photo = readPhoto(req.body);
     const mode = getMode(req.body.mode);
+
+    // Sem código válido: só o formato do rosto, grátis.
+    const code = req.body.code;
+    if (!hasAccess(code)) {
+      if (code) throw httpError(403, "Código inválido. Confira o código enviado no e-mail da compra.");
+      const t = freeTest(mode);
+      const d = await claudeJSON({ photo, prompt: t.prompt, tool: t.tool, maxTokens: 800 });
+      if (d.faceVisible === false) throw httpError(422, "Não encontrei um rosto nessa foto. Tire uma selfie de frente, com boa luz.");
+      return res.status(200).json({
+        status: "ok", access: "free", mode: mode.key,
+        data: { free: { faceShape: FACE_SHAPES.includes(d.faceShape) ? d.faceShape : String(d.faceShape || ""), faceShapeReason: String(d.faceShapeReason || "") } },
+        failedTests: [],
+      });
+    }
+
     const TESTS = buildTests(mode);
     let wanted = Array.isArray(req.body.tests) ? req.body.tests.map(Number).filter((n) => TESTS[n]) : [1, 2, 3];
     if (!wanted.length) wanted = [1, 2, 3];
@@ -201,7 +239,7 @@ export default async function handler(req, res) {
       throw e;
     }
 
-    res.status(200).json({ status: failedTests.length ? "partial" : "ok", mode: mode.key, cuts: mode.cuts, data, failedTests, detail: failedTests.length ? failDetail : undefined });
+    res.status(200).json({ status: failedTests.length ? "partial" : "ok", access: "full", mode: mode.key, cuts: mode.cuts, data, failedTests, detail: failedTests.length ? failDetail : undefined });
   } catch (err) {
     sendError(res, err);
   }
