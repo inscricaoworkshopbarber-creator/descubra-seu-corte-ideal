@@ -148,6 +148,8 @@ export default async function handler(req, res) {
       throw httpError(422, "Não encontrei um rosto nessa foto. Tire uma selfie de frente, com boa luz.");
     }
     if (failedTests.length === wanted.length) {
+      const cfg = settled.map((x) => x.reason).find((e) => e && e.status === 500);
+      if (cfg) throw cfg;
       throw httpError(502, "Não consegui analisar sua foto agora. Tente de novo em instantes.");
     }
 

@@ -110,6 +110,9 @@ export async function claudeJSON({ photo, prompt, tool, maxTokens = 1500 }) {
 
   if (!r.ok) {
     const txt = await r.text().catch(() => "");
+    if (r.status === 401 || r.status === 403) throw httpError(500, "Chave da Anthropic inválida no servidor (ANTHROPIC_API_KEY). Gere uma em console.anthropic.com → API Keys.");
+    if (r.status === 400 && /credit|billing/i.test(txt)) throw httpError(500, "Conta da Anthropic sem crédito. Adicione crédito em console.anthropic.com → Billing.");
+    if (r.status === 404 && /model/i.test(txt)) throw httpError(500, "Modelo não encontrado. Confira ANTHROPIC_MODEL na Vercel.");
     throw new Error(`Anthropic ${r.status}: ${txt.slice(0, 300)}`);
   }
   const json = await r.json();
