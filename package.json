@@ -1,0 +1,13 @@
+{
+  "name": "descubra-seu-corte-ideal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Barone Academy · Descubra seu corte ideal — visagismo por selfie",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
