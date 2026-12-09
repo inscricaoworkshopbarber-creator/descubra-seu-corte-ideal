@@ -2,12 +2,12 @@
 // uma imagem texto-para-imagem 4×3 com os 12 cortes, na ordem fixa.
 // Nada é salvo: a imagem volta como data URL direto pro celular do usuário.
 import {
-  CUTS, CUTS_EN, FACE_SHAPES_EN, readPhoto, claudeJSON, normalizeCut, clampPct, sendError, httpError,
+  getMode, FACE_SHAPES_EN, readPhoto, claudeJSON, normalizeCut, clampPct, sendError, httpError,
 } from "./_lib.js";
 
 const DESCRIBE_TOOL = {
   name: "aparencia",
-  description: "Neutral physical description of the man in the photo, in English, for an image generator.",
+  description: "Neutral physical description of the person in the photo, in English, for an image generator.",
   input_schema: {
     type: "object",
     properties: {
@@ -24,15 +24,15 @@ const DESCRIBE_TOOL = {
 };
 
 const DESCRIBE_PROMPT =
-  "Describe the man in this selfie for an illustrator, in English, using short neutral physical terms only: approximate age, skin tone, hair color and texture, current beard, face shape and a few other visible features. Do not guess identity, name, ethnicity labels or personal traits.";
+  "Describe the person in this selfie for an illustrator, in English, using short neutral physical terms only: approximate age, skin tone, hair color and texture, current beard, face shape and a few other visible features. Do not guess identity, name, ethnicity labels or personal traits.";
 
-function buildPrompt(desc, faceShape) {
+function buildPrompt(desc, faceShape, mode) {
   const shape = FACE_SHAPES_EN[faceShape] || desc.faceShape;
-  const panels = CUTS_EN.map((c, i) => `panel ${i + 1}: ${c}`).join("; ");
+  const panels = mode.en.map((c, i) => `panel ${i + 1}: ${c}`).join("; ");
   return [
     "A photorealistic contact sheet: one image divided into a clean grid of 4 columns and 3 rows (12 equal panels) with thin uniform gutters.",
-    `Every panel shows the SAME man, front-facing head-and-shoulders barbershop studio portrait: ${desc.approxAge}, ${desc.skinTone} skin, ${desc.hairColor} hair with ${desc.hairTexture} texture, ${shape} face shape, ${desc.otherFeatures}. Beard: ${desc.beard}.`,
-    "Same face, same lighting, same warm neutral beige background, same dark crew-neck t-shirt in all panels. Only the haircut changes.",
+    `Every panel shows the SAME ${mode.subjectEn}, front-facing head-and-shoulders barbershop studio portrait: ${desc.approxAge}, ${desc.skinTone} skin, ${desc.hairColor} hair with ${desc.hairTexture} texture, ${shape} face shape, ${desc.otherFeatures}.` + (mode.key === "masculino" ? ` Beard: ${desc.beard}.` : "") + (mode.kid ? " Age-appropriate, natural hair color, no makeup, no hair dye." : ""),
+    `Same face, same lighting, same warm neutral beige background, same plain ${mode.kid ? "colorful" : "dark"} crew-neck t-shirt in all panels. Only the haircut changes.`,
     `Panels in reading order (left to right, top to bottom) — ${panels}.`,
     "Absolutely no text, letters, numbers, labels, captions, logos or watermarks anywhere in the image.",
   ].join(" ");
@@ -80,13 +80,14 @@ async function generateImage(key, prompt) {
   throw new Error(`Nenhum modelo de imagem liberado: ${String(last).slice(0, 300)}`);
 }
 
-function buildEditPrompt(desc, faceShape) {
+function buildEditPrompt(desc, faceShape, mode) {
   const shape = FACE_SHAPES_EN[faceShape] || desc.faceShape;
-  const panels = CUTS_EN.map((c, i) => `panel ${i + 1}: ${c}`).join("; ");
+  const panels = mode.en.map((c, i) => `panel ${i + 1}: ${c}`).join("; ");
+  const keep = mode.key === "masculino" ? " Keep his current beard exactly as in the photo." : mode.kid ? " This is a child: keep it age-appropriate, natural hair color, no makeup, no hair dye." : " Keep her makeup exactly as in the photo.";
   return [
     "Use the attached selfie as the identity reference. Create ONE photorealistic image: a clean grid of 4 columns by 3 rows (12 equal panels) with thin uniform gutters.",
-    "Every panel shows THIS EXACT SAME PERSON from the photo — preserve his real face exactly: same facial structure, " + shape + " face shape, eyes, eyebrows, nose, lips, ears, skin tone, skin texture, age and expression. Keep his current beard exactly as in the photo. Do not beautify, slim, age or change the face in any way.",
-    "Front-facing head-and-shoulders portrait, same lighting, same warm neutral beige background and same plain dark crew-neck t-shirt in every panel. ONLY the hairstyle changes, keeping his natural hair color (" + desc.hairColor + ") and texture (" + desc.hairTexture + ") where the cut allows.",
+    "Every panel shows THIS EXACT SAME PERSON from the photo (a " + mode.subjectEn + ") — preserve the real face exactly: same facial structure, " + shape + " face shape, eyes, eyebrows, nose, lips, ears, skin tone, skin texture, age and expression." + keep + " Do not beautify, slim, age or change the face in any way.",
+    "Front-facing head-and-shoulders portrait, same lighting, same warm neutral beige background and same plain " + (mode.kid ? "colorful" : "dark") + " crew-neck t-shirt in every panel. ONLY the hairstyle changes, keeping the natural hair color (" + desc.hairColor + ") and texture (" + desc.hairTexture + ") where the cut allows.",
     `Panels in reading order (left to right, top to bottom) — ${panels}.`,
     "Absolutely no text, letters, numbers, labels, captions, logos or watermarks anywhere in the image.",
   ].join(" ");
@@ -123,7 +124,8 @@ export default async function handler(req, res) {
   try {
     const photo = readPhoto(req.body);
     const faceShape = String(req.body.faceShape || "");
-    const bestCut = normalizeCut(req.body.bestCut);
+    const mode = getMode(req.body.mode);
+    const bestCut = normalizeCut(req.body.bestCut, mode.cuts);
     const bestPercent = clampPct(req.body.bestPercent);
 
     const key = (process.env.OPENAI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
@@ -134,14 +136,14 @@ export default async function handler(req, res) {
 
     // 2 e 3 · Desenhando os 12 cortes e montando a grade 4×3
     // Primeiro tenta editar a partir da selfie (rosto fiel); se não der, gera por texto.
-    const out = (await editImage(key, buildEditPrompt(desc, faceShape), photo)) || (await generateImage(key, buildPrompt(desc, faceShape)));
+    const out = (await editImage(key, buildEditPrompt(desc, faceShape, mode), photo)) || (await generateImage(key, buildPrompt(desc, faceShape, mode)));
     const img = out.data && out.data[0];
     const b64 = img?.b64_json;
     const mime = b64 && b64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
     const imageUrl = b64 ? `data:${mime};base64,${b64}` : img?.url;
     if (!imageUrl) throw new Error("Imagem não retornada.");
 
-    res.status(200).json({ imageUrl, cuts: CUTS, bestCut, bestPercent });
+    res.status(200).json({ imageUrl, mode: mode.key, cuts: mode.cuts, bestCut, bestPercent });
   } catch (err) {
     sendError(res, err);
   }

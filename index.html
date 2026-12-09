@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Descubra seu corte ideal · Barone Academy</title>
-<meta name="description" content="Tire uma selfie e descubra o formato do seu rosto, o corte ideal com MATCH e as cores que te valorizam.">
-<meta name="theme-color" content="#f3ecdd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16130e" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Consultoria completa com IA — para ela, para ele e para as crianças. Veja em você, antes de cortar.">
+<meta name="theme-color" content="#f6f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f3ecdd; --surface: #fdfaf2; --text: #221c12; --gold: #9a7b24;
-    --muted: #6b5f4b; --line: rgba(34, 28, 18, .14); --on-gold: #fffaf3;
-    --gold-soft: rgba(154, 123, 36, .12); --danger: #9b3b24;
+    --bg: #f6f4f2; --surface: #ffffff; --text: #111111; --gold: #b3121f;
+    --muted: #5e5a57; --line: rgba(17, 17, 17, .13); --on-gold: #ffffff;
+    --gold-soft: rgba(179, 18, 31, .08); --danger: #b3121f;
     --serif: "Playfair Display", Georgia, "Times New Roman", serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16130e; --surface: #221d16; --text: #f1e8d6; --gold: #c8a24a;
-      --muted: #b2a68d; --line: rgba(241, 232, 214, .14); --on-gold: #16130e;
-      --gold-soft: rgba(200, 162, 74, .14); --danger: #e08a6f;
+      --bg: #0b0b0b; --surface: #181818; --text: #f5f5f5; --gold: #e3343f;
+      --muted: #b0aba7; --line: rgba(245, 245, 245, .14); --on-gold: #ffffff;
+      --gold-soft: rgba(227, 52, 63, .14); --danger: #ff6b6b;
     }
   }
   * { box-sizing: border-box; }
@@ -65,7 +65,7 @@
   }
   .spinner {
     width: 46px; height: 46px; border-radius: 50%;
-    border: 4px solid rgba(255, 255, 255, .2); border-top-color: #c8a24a;
+    border: 4px solid rgba(255, 255, 255, .2); border-top-color: #e3343f;
     animation: spin .9s linear infinite;
   }
   .spinner.small { width: 34px; height: 34px; border-width: 3px; border-color: var(--line); border-top-color: var(--gold); }
@@ -159,6 +159,23 @@
   .footer-actions .row button, .footer-actions .row a { min-height: 46px; padding: 10px 10px; font-size: 15px; }
   .disclaimer { color: var(--muted); font-size: 13px; text-align: center; margin: 18px 6px 0; }
 
+  .promise { text-align: center; color: var(--gold); font-weight: 700; letter-spacing: .04em; margin: -10px 0 18px; }
+  .step-title { text-align: center; font-weight: 700; margin: 0 0 10px; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; margin: 0 auto 10px; }
+  .modes.two { grid-template-columns: repeat(2, 1fr); max-width: 280px; }
+  .mode-btn {
+    font: inherit; font-weight: 700; min-height: 48px; border-radius: 999px; padding: 10px 8px; cursor: pointer;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--line);
+  }
+  .mode-btn[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+  .kid-box { max-width: 360px; margin: 14px auto 0; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); font-size: 14px; }
+  .kid-box p { margin: 0 0 8px; }
+  .kid-box label { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; cursor: pointer; }
+  .kid-box input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--gold); flex: none; }
+  .mode-chip { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .avoid-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .avoid-list b { display: block; }
+  .script { font-size: 16px; line-height: 1.55; border-left: 3px solid var(--gold); padding-left: 12px; margin: 6px 0 12px; white-space: pre-line; }
   .toast {
     position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600;
@@ -179,12 +196,28 @@
 
   <!-- TELA INICIAL / COM FOTO / ANALISANDO -->
   <main id="home">
-    <h1>Qual corte combina com você?</h1>
-    <p class="sub">Tire uma selfie e descubra em segundos o formato do seu rosto, o corte ideal com MATCH, as cores que te valorizam e sua grade com os 12 cortes.</p>
+    <h1>Descubra seu corte ideal</h1>
+    <p class="sub">Consultoria completa com IA — para ela, para ele e para as crianças.</p>
+    <p class="promise">Veja em você, antes de cortar</p>
+
+    <div id="modeStep">
+      <p class="step-title">Para quem é a análise?</p>
+      <div class="modes" role="radiogroup" aria-label="Para quem é a análise">
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="masculino">Masculino</button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="feminino">Feminino</button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="infantil">Infantil</button>
+      </div>
+      <div class="modes two" id="kidModes" role="radiogroup" aria-label="Menino ou menina" hidden>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-kid="menino">Menino</button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-kid="menina">Menina</button>
+      </div>
+    </div>
+
+    <div id="selfieStep" hidden>
 
     <div class="frame" id="frame">
       <svg class="guide" id="guide" viewBox="0 0 300 400" aria-hidden="true">
-        <ellipse cx="150" cy="178" rx="92" ry="122" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="9 9" style="color: var(--gold); opacity:.75"/>
+        <ellipse cx="150" cy="178" rx="92" ry="122" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="9 9" style="color: var(--gold); opacity:.8"/>
       </svg>
       <p class="guide-text" id="guideText">Enquadre seu rosto na marca e tire a selfie</p>
       <img class="preview" id="preview" alt="Prévia da sua selfie" hidden>
@@ -210,6 +243,11 @@
       </div>
     </div>
 
+    <div class="kid-box" id="kidBox" hidden>
+      <p>A foto é enviada pelo responsável, usada só para a análise e não fica salva.</p>
+      <label><input type="checkbox" id="kidConsent"> Sou o responsável pela criança e autorizo o uso da foto nesta análise.</label>
+    </div>
+
     <p class="error" id="homeError" role="alert" hidden></p>
 
     <div class="card" id="analyzing" hidden aria-live="polite">
@@ -225,6 +263,7 @@
     <div id="homeHints">
       <p class="fine">De frente · boa luz · sem boné e sem óculos</p>
       <p class="fine">Sua foto é usada só para a análise e não fica salva.</p>
+    </div>
     </div>
 
     <input type="file" id="inCam" accept="image/*" capture="user" class="sr" tabindex="-1" aria-hidden="true">
@@ -243,6 +282,7 @@
         <div class="num"><div class="pct"><span id="pctNum">0</span><small>%</small></div><div class="m">Match</div></div>
       </div>
       <div class="bestname" id="bestName"></div>
+      <div class="mode-chip" id="modeChip"></div>
       <p class="reason" id="bestReason"></p>
     </section>
 
@@ -258,7 +298,7 @@
         <p><span class="label">Formato</span><br><b class="serif" style="font-size:22px" id="faceShape"></b></p>
         <p id="faceReason"></p>
         <p id="faceThird" class="muted"></p>
-        <p><b>Barba ideal:</b> <span id="beard"></span></p>
+        <p><b id="finishLabel">Barba ideal:</b> <span id="beard"></span></p>
       </div>
     </section>
 
@@ -271,6 +311,11 @@
       <p class="muted" id="secondWhen" style="margin-top:8px"></p>
     </section>
 
+    <section class="card" id="secAvoid" hidden>
+      <h2>Cortes a evitar</h2>
+      <ul class="avoid-list" id="avoidCuts"></ul>
+    </section>
+
     <section class="card" id="secColors" hidden>
       <h2>Cores que te valorizam</h2>
       <p>Subtom da pele: <b id="undertone"></b></p>
@@ -278,10 +323,16 @@
       <p id="avoidLine"><b>Evite:</b> <span id="avoid"></span></p>
     </section>
 
+    <section class="card" id="secScript" hidden>
+      <h2 id="scriptTitle">O que falar ao barbeiro</h2>
+      <p class="script" id="scriptText"></p>
+      <button class="outline" id="btnCopyScript" type="button" style="width:100%">Copiar o que falar</button>
+    </section>
+
     <section class="card" id="secGrid">
       <h2>Sua grade · 12 cortes</h2>
       <div id="gridIntro">
-        <p class="muted">Veja você com os 12 cortes do guia, lado a lado, numa grade 4×3 — do topete ao militar. Ótimo pra mostrar ao barbeiro e comparar antes de decidir.</p>
+        <p class="muted" id="gridIntroText">Veja os 12 cortes do guia no seu rosto, lado a lado, numa grade 4×3. Ótimo pra comparar antes de decidir e mostrar ao profissional.</p>
         <button class="primary" id="btnGrid" type="button" style="width:100%;margin-top:6px">Gerar grade com os 12 cortes</button>
         <p class="fine">Leva de 30 segundos a 1 minuto.</p>
       </div>
@@ -296,7 +347,7 @@
       <p class="error" id="gridError" role="alert" hidden></p>
       <div id="gridDone" hidden>
         <img class="grid-img" id="gridImg" alt="Grade 4×3 com você em 12 cortes diferentes">
-        <p class="muted" style="font-size:13.5px">Simulação gerada por IA a partir da sua selfie. O rosto pode variar um pouco entre os quadros — seu barbeiro confirma o corte na cadeira.</p>
+        <p class="muted" style="font-size:13.5px">Simulação gerada por IA a partir da sua selfie. O rosto pode variar um pouco entre os quadros — o profissional confirma o corte na cadeira.</p>
         <ol class="legend" id="legend"></ol>
         <div class="grid-actions">
           <button class="outline" id="btnDl" type="button">Baixar grade</button>
@@ -309,7 +360,7 @@
     <div class="footer-actions">
       <button class="primary" id="btnBarber" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-        Levar pro barbeiro
+        <span id="barberLabel">Levar pro barbeiro</span>
       </button>
       <div class="row">
         <a class="btn outline" id="btnWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
@@ -317,7 +368,7 @@
         <button class="ghost" id="btnRestart" type="button">Recomeçar</button>
       </div>
     </div>
-    <p class="disclaimer">Resultado e grade gerados por IA a partir da sua foto, com os 3 testes do guia da Barone Academy. Seu barbeiro confirma o corte na cadeira.</p>
+    <p class="disclaimer">Resultado e grade gerados por IA a partir da sua foto, com os 3 testes do guia da Barone Academy. O profissional confirma o corte na cadeira.</p>
   </main>
 </div>
 
@@ -326,11 +377,27 @@
 <script>
 (() => {
   "use strict";
-  const CUTS = [
-    "Topete texturizado", "Degradê médio com fringe", "Social clássico repartido", "Buzz cut",
-    "Degradê alto navalhado", "Crop texturizado", "Pompadour", "Mullet moderno",
-    "Cabelo médio repartido ao meio", "Cacheado natural com volume", "Degradê baixo com risco", "Militar curto",
-  ];
+  // Os 12 cortes de cada modo, em ordem fixa (iguais aos do servidor).
+  const MODES = {
+    masculino: {
+      label: "Masculino", pro: "barbeiro", finish: "Barba ideal", kid: false,
+      cuts: ["Topete texturizado", "Degradê médio com fringe", "Social clássico repartido", "Buzz cut", "Degradê alto navalhado", "Crop texturizado", "Pompadour", "Mullet moderno", "Cabelo médio repartido ao meio", "Cacheado natural com volume", "Degradê baixo com risco", "Militar curto"],
+    },
+    feminino: {
+      label: "Feminino", pro: "cabeleireiro", finish: "Acabamento ideal", kid: false,
+      cuts: ["Longo em camadas", "Bob reto", "Long bob (lob)", "Médio repicado", "Franja cortina com longo", "Longo liso", "Ondulado natural com volume", "Cacheado definido", "Pixie texturizado", "Médio com franja lateral", "Longo com ondas", "Curto moderno com volume"],
+    },
+    menino: {
+      label: "Infantil · Menino", pro: "cabeleireiro / barbeiro", finish: "Acabamento ideal", kid: true,
+      cuts: ["Degradê baixo infantil", "Topete infantil texturizado", "Social clássico infantil", "Buzz curto", "Crop texturizado infantil", "Cabelo médio repartido", "Cacheado natural infantil", "Franja lateral infantil", "Militar curto infantil", "Repicado infantil", "Longo infantil com franja", "Ondulado infantil"],
+    },
+    menina: {
+      label: "Infantil · Menina", pro: "cabeleireiro", finish: "Acabamento ideal", kid: true,
+      cuts: ["Longo com franja", "Bob infantil", "Longo em camadas infantil", "Médio repicado infantil", "Franja cortina infantil", "Cacheado infantil definido", "Ondulado infantil", "Longo liso infantil", "Pixie infantil", "Médio com franja lateral infantil", "Longo com ondas infantil", "Curto infantil com volume"],
+    },
+  };
+  let mode = null;           // masculino | feminino | menino | menina
+  const M = () => MODES[mode] || MODES.masculino;
   const $ = (id) => document.getElementById(id);
   const show = (el, on = true) => { el.hidden = !on; };
 
@@ -345,6 +412,36 @@
     gridEnabled = c.gridEnabled !== false;
     if (!$("result").hidden) renderResult(true);
   }).catch(() => {});
+
+  /* ---------- Para quem é ---------- */
+  const modeBtns = Array.from(document.querySelectorAll("[data-mode]"));
+  const kidBtns = Array.from(document.querySelectorAll("[data-kid]"));
+  function markChecked(list, el) { list.forEach((b) => b.setAttribute("aria-checked", String(b === el))); }
+  function applyMode() {
+    const ready = !!mode;
+    show($("selfieStep"), ready);
+    show($("kidBox"), ready && M().kid);
+    if (!M().kid) $("kidConsent").checked = false;
+    hideError();
+  }
+  modeBtns.forEach((b) => b.addEventListener("click", () => {
+    markChecked(modeBtns, b);
+    if (b.dataset.mode === "infantil") {
+      show($("kidModes"));
+      const picked = kidBtns.find((k) => k.getAttribute("aria-checked") === "true");
+      mode = picked ? picked.dataset.kid : null;
+    } else {
+      show($("kidModes"), false);
+      markChecked(kidBtns, null);
+      mode = b.dataset.mode;
+    }
+    applyMode();
+  }));
+  kidBtns.forEach((b) => b.addEventListener("click", () => {
+    markChecked(kidBtns, b);
+    mode = b.dataset.kid;
+    applyMode();
+  }));
 
   /* ---------- Foto ---------- */
   const inCam = $("inCam"), inGal = $("inGal");
@@ -422,12 +519,17 @@
   }
 
   $("btnAnalyze").onclick = async () => {
-    if (!photo) return;
+    if (!photo || !mode) return;
     hideError();
+    if (M().kid && !$("kidConsent").checked) {
+      showError("Marque a autorização do responsável para continuar.");
+      $("kidBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     setStage("analyzing");
     $("analyzing").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg" });
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode });
       raw = out.data || {};
       failed = out.failedTests || [];
       grid = null;
@@ -444,7 +546,7 @@
     btn.disabled = true; btn.textContent = "Analisando…";
     show($("resultError"), false);
     try {
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", tests: failed });
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, tests: failed });
       Object.assign(raw, out.data || {});
       failed = out.failedTests || [];
       renderResult(true);
@@ -483,6 +585,12 @@
     show($("home"), false);
     show($("result"));
 
+    const md = M();
+    $("modeChip").textContent = md.label;
+    $("finishLabel").textContent = md.finish + ":";
+    $("barberLabel").textContent = "Levar pro " + md.pro;
+    $("scriptTitle").textContent = "O que falar ao " + md.pro;
+
     // Herói
     show($("heroSec"), !!m.best);
     $("bestName").textContent = m.best || "";
@@ -501,8 +609,24 @@
       $("faceReason").textContent = m.t1.faceShapeReason;
       $("faceThird").textContent = m.t1.dominantThird;
       show($("faceThird"), !!m.t1.dominantThird);
-      $("beard").textContent = m.t1.idealBeard;
+      $("beard").textContent = m.t1.finish || "";
     }
+
+    // Cortes a evitar
+    const av = (m.t1 && m.t1.avoidCuts) || [];
+    show($("secAvoid"), av.length > 0);
+    const ulA = $("avoidCuts"); ulA.textContent = "";
+    av.forEach((a) => {
+      const li = document.createElement("li");
+      const b = document.createElement("b"); b.textContent = a.cut;
+      const r = document.createElement("span"); r.className = "muted"; r.textContent = a.reason || "";
+      li.append(b, r); ulA.append(li);
+    });
+
+    // O que falar ao profissional
+    const script = m.t1 && m.t1.proScript;
+    show($("secScript"), !!script);
+    $("scriptText").textContent = script || "";
 
     // Segunda opção
     show($("secSecond"), !!m.second);
@@ -565,7 +689,7 @@
     $("gridImg").src = grid.imageUrl;
     const m = merged();
     const ol = $("legend"); ol.textContent = "";
-    CUTS.forEach((cut, i) => {
+    M().cuts.forEach((cut, i) => {
       const li = document.createElement("li");
       const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
       const t = document.createElement("span"); t.className = "t"; t.textContent = cut;
@@ -592,7 +716,7 @@
     try {
       const out = await postJSON("/api/grid", {
         image: photo.b64, mimeType: "image/jpeg",
-        faceShape: m.t1.faceShape, bestCut: m.best, bestPercent: m.bestPct,
+        faceShape: m.t1.faceShape, bestCut: m.best, bestPercent: m.bestPct, mode,
       }, gridCtrl.signal);
       grid = { imageUrl: out.imageUrl, cuts: out.cuts };
     } catch (e) {
@@ -638,15 +762,17 @@
   function shareText() {
     const m = merged();
     const parts = [];
-    if (m.best) parts.push(`Meu corte ideal (Barone Academy): ${m.best} — MATCH ${m.bestPct ?? "–"}%.`);
+    const opener = mode === "menino" ? "Corte ideal para meu filho" : mode === "menina" ? "Corte ideal para minha filha" : "Meu corte ideal";
+    if (m.best) parts.push(`${opener} (Barone Academy): ${m.best} — MATCH ${m.bestPct ?? "–"}%.`);
     if (m.t1) parts.push(`Formato do rosto: ${m.t1.faceShape}.`);
     if (m.second) parts.push(`Segunda opção: ${m.second} — MATCH ${m.secondPct ?? "–"}%.`);
-    if (m.t1 && m.t1.idealBeard) parts.push(`Barba ideal: ${m.t1.idealBeard}.`.replace(/\.\.$/, "."));
+    if (m.t1 && m.t1.finish) parts.push(`${M().finish}: ${m.t1.finish}.`.replace(/\.\.$/, "."));
     if (m.t2) {
       const cs = (m.t2.bestColors || []).map((c) => c.name).join(", ");
       if (cs) parts.push(`Cores que me valorizam: ${cs}.`);
       parts.push(`Subtom: ${m.t2.skinUndertone}.`);
     }
+    if (m.t1 && m.t1.proScript) parts.push(`O que falar ao ${M().pro}: ${m.t1.proScript}`);
     return parts.join(" ");
   }
 
@@ -677,9 +803,19 @@
     }
   };
 
+  $("btnCopyScript").onclick = async () => {
+    const btn = $("btnCopyScript");
+    if (await copyText($("scriptText").textContent)) {
+      btn.textContent = "Copiado";
+      setTimeout(() => { btn.textContent = "Copiar o que falar"; }, 2000);
+    }
+  };
+
   $("btnRestart").onclick = () => {
     if (gridCtrl) gridCtrl.abort();
     photo = null; raw = {}; failed = []; grid = null; gridCtrl = null;
+    mode = null; markChecked(modeBtns, null); markChecked(kidBtns, null);
+    show($("kidModes"), false); $("kidConsent").checked = false; applyMode();
     inCam.value = ""; inGal.value = "";
     $("preview").removeAttribute("src");
     $("gridImg").removeAttribute("src");

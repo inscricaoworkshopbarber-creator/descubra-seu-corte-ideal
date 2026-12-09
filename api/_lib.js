@@ -1,36 +1,42 @@
 // Utilitários compartilhados pelas funções do servidor.
 // Arquivos em /api que começam com "_" não viram rota na Vercel.
 
-export const CUTS = [
-  "Topete texturizado",
-  "Degradê médio com fringe",
-  "Social clássico repartido",
-  "Buzz cut",
-  "Degradê alto navalhado",
-  "Crop texturizado",
-  "Pompadour",
-  "Mullet moderno",
-  "Cabelo médio repartido ao meio",
-  "Cacheado natural com volume",
-  "Degradê baixo com risco",
-  "Militar curto",
-];
+// Os 4 conjuntos de 12 cortes, em ordem fixa (não mudar a ordem).
+export const MODES = {
+  masculino: {
+    subjectPt: "um homem", subjectEn: "man", kid: false,
+    pro: "barbeiro",
+    cuts: ["Topete texturizado", "Degradê médio com fringe", "Social clássico repartido", "Buzz cut", "Degradê alto navalhado", "Crop texturizado", "Pompadour", "Mullet moderno", "Cabelo médio repartido ao meio", "Cacheado natural com volume", "Degradê baixo com risco", "Militar curto"],
+    en: ["textured quiff", "mid fade with a textured fringe falling on the forehead", "classic side-part gentleman's cut, neatly combed", "buzz cut, very short all over", "high skin fade, razor-finished sides, short textured top", "textured French crop with a short blunt fringe", "pompadour, voluminous and swept back", "modern mullet, short sides with longer textured back", "medium-length hair with a middle part (curtains)", "natural voluminous curls", "low fade with a shaved hard part line", "short military high-and-tight"],
+  },
+  feminino: {
+    subjectPt: "uma mulher", subjectEn: "woman", kid: false,
+    pro: "cabeleireiro",
+    cuts: ["Longo em camadas", "Bob reto", "Long bob (lob)", "Médio repicado", "Franja cortina com longo", "Longo liso", "Ondulado natural com volume", "Cacheado definido", "Pixie texturizado", "Médio com franja lateral", "Longo com ondas", "Curto moderno com volume"],
+    en: ["long layered hair", "blunt chin-length bob", "long bob (lob) at collarbone length", "medium-length choppy layered cut", "long hair with curtain bangs", "long sleek straight hair", "natural voluminous waves", "defined curls", "textured pixie cut", "medium-length hair with side-swept bangs", "long hair with soft loose waves", "modern short cut with volume"],
+  },
+  menino: {
+    subjectPt: "um menino (criança)", subjectEn: "young boy (a child)", kid: true,
+    pro: "cabeleireiro ou barbeiro",
+    cuts: ["Degradê baixo infantil", "Topete infantil texturizado", "Social clássico infantil", "Buzz curto", "Crop texturizado infantil", "Cabelo médio repartido", "Cacheado natural infantil", "Franja lateral infantil", "Militar curto infantil", "Repicado infantil", "Longo infantil com franja", "Ondulado infantil"],
+    en: ["kids low fade", "kids textured quiff", "kids classic side part, neatly combed", "short buzz cut", "kids textured crop", "medium-length parted hair", "natural curly hair", "side-swept fringe", "kids short military cut", "choppy layered cut", "longer hair with bangs", "natural wavy hair"],
+  },
+  menina: {
+    subjectPt: "uma menina (criança)", subjectEn: "young girl (a child)", kid: true,
+    pro: "cabeleireiro",
+    cuts: ["Longo com franja", "Bob infantil", "Longo em camadas infantil", "Médio repicado infantil", "Franja cortina infantil", "Cacheado infantil definido", "Ondulado infantil", "Longo liso infantil", "Pixie infantil", "Médio com franja lateral infantil", "Longo com ondas infantil", "Curto infantil com volume"],
+    en: ["long hair with straight bangs", "chin-length bob", "long layered hair", "medium-length choppy layers", "curtain bangs", "defined curls", "soft natural waves", "long straight hair", "pixie cut", "medium-length hair with side-swept bangs", "long hair with loose waves", "short cut with volume"],
+  },
+};
 
-// Mesma ordem dos CUTS — usada só no prompt da imagem (em inglês).
-export const CUTS_EN = [
-  "textured quiff",
-  "mid fade with a textured fringe falling on the forehead",
-  "classic side-part gentleman's cut, neatly combed",
-  "buzz cut, very short all over",
-  "high skin fade, razor-finished sides, short textured top",
-  "textured French crop with a short blunt fringe",
-  "pompadour, voluminous and swept back",
-  "modern mullet, short sides with longer textured back",
-  "medium-length hair with a middle part (curtains)",
-  "natural voluminous curls",
-  "low fade with a shaved hard part line",
-  "short military high-and-tight",
-];
+export function getMode(m) {
+  const key = Object.prototype.hasOwnProperty.call(MODES, m) ? m : "masculino";
+  return { key, ...MODES[key] };
+}
+
+// Compatibilidade: a lista masculina continua exportada como antes.
+export const CUTS = MODES.masculino.cuts;
+export const CUTS_EN = MODES.masculino.en;
 
 export const FACE_SHAPES = [
   "oval",
@@ -52,7 +58,7 @@ export const FACE_SHAPES_EN = {
   diamante: "diamond",
 };
 
-export const CUT_LIST_TEXT = CUTS.map((c, i) => `${i + 1} ${c}`).join(", ");
+export const cutListText = (cuts) => cuts.map((c, i) => `${i + 1} ${c}`).join(", ");
 
 const MAX_B64 = 8 * 1024 * 1024; // ~6 MB de imagem
 
@@ -134,13 +140,15 @@ export function clampPct(n) {
 }
 
 // Garante que o nome do corte é um dos 12 fixos.
-export function normalizeCut(name) {
+export function normalizeCut(name, cuts = CUTS) {
   if (typeof name !== "string") return null;
   const strip = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const n = strip(name.replace(/^\s*\d+\s*[-.)·]?\s*/, ""));
-  const exact = CUTS.find((c) => strip(c) === n);
+  const exact = cuts.find((c) => strip(c) === n);
   if (exact) return exact;
-  return CUTS.find((c) => n.includes(strip(c)) || strip(c).includes(n)) || null;
+  // Preferir o nome mais longo que bate (evita "Bob" pegar "Bob infantil" errado).
+  const hits = cuts.filter((c) => n.includes(strip(c)) || strip(c).includes(n));
+  return hits.sort((a, b) => b.length - a.length)[0] || null;
 }
 
 // Texto técnico curto pra diagnóstico, sem nenhuma chave.
