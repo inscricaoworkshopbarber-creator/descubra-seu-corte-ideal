@@ -8,6 +8,9 @@
     },
     "api/kit.js": {
       "maxDuration": 120
+    },
+    "api/cartela.js": {
+      "maxDuration": 120
     }
   },
   "headers": [

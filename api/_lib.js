@@ -96,13 +96,22 @@ function codeIn(code, envList) {
   return ok;
 }
 
-// KIT_CODES: códigos de quem comprou o bump Kit Cadeira Certa (também liberam o resultado completo).
-export function hasKit(code) {
-  return codeIn(code, process.env.KIT_CODES);
+// O app pode guardar mais de um código (produto principal, kit, cartela).
+// Aceita body.codes (lista) e body.code (um só).
+export function codesFrom(body) {
+  const arr = [];
+  if (body && Array.isArray(body.codes)) arr.push(...body.codes);
+  if (body && body.code) arr.push(body.code);
+  return arr.slice(0, 10).map((c) => String(c || "")).filter((c) => c.trim());
 }
+const anyIn = (list, env) => [].concat(list || []).some((c) => codeIn(c, env));
 
-export function hasAccess(code) {
-  return codeIn(code, process.env.ACCESS_CODES) || hasKit(code);
+// KIT_CODES: bump Kit Cadeira Certa. CARTELA_CODES: upsell Sua Cartela de Cores.
+// Os dois também liberam o resultado completo.
+export function hasKit(list) { return anyIn(list, process.env.KIT_CODES); }
+export function hasCartela(list) { return anyIn(list, process.env.CARTELA_CODES); }
+export function hasAccess(list) {
+  return anyIn(list, process.env.ACCESS_CODES) || hasKit(list) || hasCartela(list);
 }
 
 export function httpError(status, message) {

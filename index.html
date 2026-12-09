@@ -202,6 +202,13 @@
   .kit-ph { width: 100%; aspect-ratio: 3 / 2; border-radius: 12px; border: 1px dashed var(--line); display: grid; place-items: center; background: var(--bg); margin: 8px 0; }
   .weeks { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 8px; }
   .weeks b { color: var(--gold); }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 12px; }
+  .swatch { text-align: center; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+  .swatch i { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 4px; }
+  .swatches.avoid .swatch i { opacity: .85; background-image: linear-gradient(135deg, transparent 46%, rgba(0,0,0,.35) 47%, rgba(0,0,0,.35) 53%, transparent 54%); }
+  .season { font-family: var(--serif); font-size: 26px; font-weight: 800; margin: 2px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .chips span { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
   .toast {
     position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600;
@@ -230,7 +237,7 @@
       <ul class="benefits">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="9"/></svg><span>Formato do rosto</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg><span>Corte ideal com MATCH e motivo</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/></svg><span>Cores que valorizam você</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/></svg><span>Consultoria de cores: as cores de roupa que valorizam você</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span id="benefit4">Barba ideal (Masculino) · Acabamento ideal (Feminino) · Corte ideal para criança (Infantil)</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Seu rosto em 12 cortes, para ver antes de decidir</span></li>
       </ul>
@@ -362,7 +369,7 @@
       <ul class="lock-list">
         <li>Corte ideal com MATCH e segunda opção</li>
         <li>Cortes a evitar, com o motivo</li>
-        <li>Cores que valorizam você</li>
+        <li>Consultoria de cores: as cores de roupa que valorizam você</li>
         <li id="lockedFinish">Barba ideal</li>
         <li>Grade com você em 12 cortes</li>
       </ul>
@@ -389,10 +396,12 @@
     </section>
 
     <section class="card" id="secColors" hidden>
-      <h2>Cores que te valorizam</h2>
+      <h2>Consultoria de cores</h2>
+      <p class="muted" style="margin-top:-4px">As cores de roupa que valorizam você.</p>
       <p>Subtom da pele: <b id="undertone"></b></p>
       <ul class="colors" id="colorList"></ul>
       <p id="avoidLine"><b>Evite:</b> <span id="avoid"></span></p>
+      <button class="outline" id="btnSaveColors" type="button" style="width:100%;margin-top:10px">Salvar minhas cores no celular</button>
     </section>
 
     <section class="card" id="secScript" hidden>
@@ -443,6 +452,50 @@
       <h2>Não deixe o profissional adivinhar</h2>
       <p class="muted">Ficha técnica com medidas, seu corte visto de frente, lado e nuca, e o guia dos próximos 30 dias.</p>
       <a class="btn primary" id="btnKitBuy" href="#" target="_blank" rel="noopener" style="width:100%">Quero o Kit Cadeira Certa</a>
+    </section>
+
+    <section class="card" id="secCartela" hidden>
+      <span class="kit-badge">SUA CARTELA DE CORES</span>
+      <h2>Coloração pessoal</h2>
+      <div id="cartelaIntro">
+        <p class="muted">Sua estação de cor, a cartela completa, neutros e metais, peças-chave, looks prontos e você vestindo 4 cores da sua cartela.</p>
+        <button class="primary" id="btnCartela" type="button" style="width:100%">Gerar minha cartela de cores</button>
+        <p class="fine">A cartela sai em segundos; a prova virtual leva até 1 minuto.</p>
+      </div>
+      <p class="error" id="cartelaError" role="alert" hidden></p>
+      <div id="cartelaSheet" hidden>
+        <div class="label">Sua estação</div>
+        <div class="season" id="ctSeason"></div>
+        <div class="chips" id="ctChips"></div>
+        <p id="ctExplain"></p>
+        <div class="kit-h">Cores que valorizam você</div>
+        <div class="swatches" id="ctColors"></div>
+        <div class="kit-h">Cores que apagam o seu rosto</div>
+        <div class="swatches avoid" id="ctAvoid"></div>
+        <p><b>Neutros:</b> <span id="ctNeutrals"></span></p>
+        <p><b>Metal:</b> <span id="ctMetal"></span></p>
+        <div id="ctBeauty"></div>
+        <div class="kit-h">Você vestindo 4 cores da sua cartela</div>
+        <div class="kit-ph" id="ctTryLoading"><div class="spinner small" role="status" aria-label="Gerando prova virtual"></div></div>
+        <img class="kit-views" id="ctTryImg" alt="Você vestindo 4 cores da sua cartela" hidden>
+        <p class="error" id="ctTryError" hidden></p>
+        <div class="kit-h">10 peças-chave</div>
+        <ol class="kit-steps" id="ctPieces"></ol>
+        <div class="kit-h">3 looks prontos</div>
+        <ul class="weeks" id="ctLooks"></ul>
+        <div class="grid-actions">
+          <button class="primary full" id="btnCtWallpaper" type="button">Salvar cartela (papel de parede)</button>
+          <button class="outline" id="btnCtShare" type="button">Compartilhar</button>
+          <button class="outline" id="btnCtTryDl" type="button">Baixar prova virtual</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="secCartelaOffer" hidden>
+      <span class="kit-badge">SUA CARTELA DE CORES</span>
+      <h2>Descubra sua estação de cor</h2>
+      <p class="muted">Coloração pessoal completa: sua cartela, neutros e metais, peças-chave, looks prontos e você vestindo as cores que te valorizam.</p>
+      <a class="btn primary" id="btnCartelaBuy" href="#" target="_blank" rel="noopener" style="width:100%">Quero minha cartela de cores</a>
     </section>
 
     <section class="card" id="secGrid">
@@ -529,6 +582,8 @@
     gridEnabled = c.gridEnabled !== false;
     checkoutUrl = c.checkoutUrl || null;
     kitCheckoutUrl = c.kitCheckoutUrl || null;
+    cartelaCheckoutUrl = c.cartelaCheckoutUrl || null;
+    if (cartelaCheckoutUrl) $("btnCartelaBuy").href = cartelaCheckoutUrl;
     if (kitCheckoutUrl) $("btnKitBuy").href = kitCheckoutUrl;
     ["btnBuy", "btnBuy2"].forEach((id) => { if (checkoutUrl) $(id).href = checkoutUrl; });
     if (!$("result").hidden) renderResult(true);
@@ -536,14 +591,29 @@
 
   // Acesso: "free" (só o formato do rosto) ou "full" (com código válido).
   let access = "free";
-  const CODE_KEY = "barone_corte_codigo";
-  function savedCode() { try { return localStorage.getItem(CODE_KEY) || ""; } catch (_) { return ""; } }
-  function saveCode(c) { try { localStorage.setItem(CODE_KEY, c); } catch (_) {} }
-  function forgetCode() { try { localStorage.removeItem(CODE_KEY); } catch (_) {} }
-  let accessCode = savedCode();
+  // Guarda todos os códigos do comprador (principal, kit, cartela) neste aparelho.
+  const CODES_KEY = "barone_corte_codigos";
+  function loadCodes() {
+    try {
+      const raw = localStorage.getItem(CODES_KEY);
+      if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) return a.filter(Boolean).map(String); }
+      const old = localStorage.getItem("barone_corte_codigo");
+      return old ? [old.toUpperCase()] : [];
+    } catch (_) { return []; }
+  }
+  function storeCodes(list) { try { localStorage.setItem(CODES_KEY, JSON.stringify(list.slice(0, 10))); } catch (_) {} }
+  let codes = loadCodes();
+  function addCode(c) {
+    c = String(c || "").trim().toUpperCase();
+    if (c && !codes.includes(c)) { codes = [c, ...codes]; storeCodes(codes); }
+  }
+  function forgetCodes() { codes = []; storeCodes([]); }
   let kitAccess = false;     // comprou o bump Kit Cadeira Certa
   let kitCheckoutUrl = null;
   let kit = null;            // { sheet, imageUrl, viewsError }
+  let cartelaAccess = false; // comprou a Cartela de Cores
+  let cartelaCheckoutUrl = null;
+  let cartela = null;        // { sheet, imageUrl, tryError }
 
   function onBuyClick(e) {
     if (!checkoutUrl) { e.preventDefault(); toast("Link de compra em breve."); }
@@ -554,7 +624,7 @@
   function openFlow(withCode) {
     show($("salesBox"), false);
     show($("accessBox"), withCode);
-    if (withCode) $("codeInput").value = accessCode;
+    if (withCode) $("codeInput").value = "";
     show($("modeStep"));
     $("modeStep").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -678,14 +748,24 @@
     setStage("analyzing");
     $("analyzing").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
-      const typed = $("accessBox").hidden ? "" : $("codeInput").value.trim();
-      const code = typed || "";
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, code });
+      const typed = $("accessBox").hidden ? "" : $("codeInput").value.trim().toUpperCase();
+      const send = typed ? [typed, ...codes.filter((c) => c !== typed)] : codes.slice();
+      let out;
+      try {
+        out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, codes: send });
+      } catch (e) {
+        // Códigos guardados que deixaram de valer: limpa e segue no modo grátis.
+        if (!typed && send.length && /inválido/i.test(e.message)) {
+          forgetCodes();
+          out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode });
+        } else throw e;
+      }
       raw = out.data || {};
       failed = out.failedTests || [];
       access = out.access === "full" ? "full" : "free";
       kitAccess = !!out.kit; kit = null;
-      if (access === "full") { accessCode = code; saveCode(code); }
+      cartelaAccess = !!out.cartela; cartela = null;
+      if (access === "full" && typed) addCode(typed);
       grid = null;
       renderResult();
     } catch (e) {
@@ -700,7 +780,7 @@
     btn.disabled = true; btn.textContent = "Analisando…";
     show($("resultError"), false);
     try {
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, tests: failed, code: accessCode });
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, tests: failed, codes });
       Object.assign(raw, out.data || {});
       failed = out.failedTests || [];
       renderResult(true);
@@ -738,7 +818,7 @@
     const f = raw.free || {};
     show($("home"), false);
     show($("result"));
-    ["heroSec", "partialBanner", "resultError", "secSecond", "secAvoid", "secColors", "secScript", "secKit", "secKitOffer", "secGrid", "btnBarber", "btnWa", "btnCopy"].forEach((id) => show($(id), false));
+    ["heroSec", "partialBanner", "resultError", "secSecond", "secAvoid", "secColors", "secScript", "secKit", "secKitOffer", "secCartela", "secCartelaOffer", "secGrid", "btnBarber", "btnWa", "btnCopy"].forEach((id) => show($(id), false));
     show($("secFace"));
     $("faceShape").textContent = cap(f.faceShape);
     $("faceReason").textContent = f.faceShapeReason || "";
@@ -746,7 +826,7 @@
     $("finishLabel").parentElement.hidden = true;
     show($("secLocked"));
     $("lockedShape").textContent = f.faceShape || "";
-    $("unlockInput").value = accessCode || "";
+    $("unlockInput").value = "";
     show($("unlockError"), false);
     if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -830,6 +910,11 @@
       show($("avoidLine"), av.length > 0);
     }
 
+    // Cartela de Cores
+    show($("secCartela"), cartelaAccess);
+    show($("secCartelaOffer"), !cartelaAccess && !!cartelaCheckoutUrl);
+    renderCartela();
+
     // Kit Cadeira Certa
     show($("secKit"), kitAccess && !!(m.best && m.t1));
     show($("secKitOffer"), !kitAccess && !!kitCheckoutUrl && !!m.best);
@@ -858,6 +943,153 @@
   }
 
   const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : "");
+
+  /* ---------- Cartões em imagem (canvas) ---------- */
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    const words = String(text || "").split(/\s+/); let line = "";
+    for (const w of words) {
+      const t = line ? line + " " + w : w;
+      if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = t;
+    }
+    if (line) { ctx.fillText(line, x, y); y += lh; }
+    return y;
+  }
+  async function shareOrDownload(canvas, filename, text) {
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    const file = new File([blob], filename, { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast("Imagem salva.");
+  }
+  // Cartão vertical (1080×1920) com as cores, pra salvar como papel de parede.
+  function colorCard({ title, subtitle, colors, avoid, lines }) {
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+    const x = c.getContext("2d");
+    x.fillStyle = "#111111"; x.fillRect(0, 0, 1080, 1920);
+    x.textAlign = "center";
+    x.fillStyle = "#e3343f"; x.font = "700 34px system-ui, sans-serif";
+    x.fillText("BARONE ACADEMY · CONSULTORIA DE CORES", 540, 150);
+    x.fillStyle = "#ffffff"; x.font = "800 86px Georgia, serif";
+    let y = wrapText(x, title, 540, 280, 940, 96);
+    x.fillStyle = "#cfcac6"; x.font = "500 38px system-ui, sans-serif";
+    y = wrapText(x, subtitle, 540, y + 10, 940, 50) + 30;
+    const list = (colors || []).slice(0, 12);
+    const cols = 4, size = 200, gap = 40, left = (1080 - (cols * size + (cols - 1) * gap)) / 2;
+    list.forEach((cl, i) => {
+      const cx = left + (i % cols) * (size + gap), cy = y + Math.floor(i / cols) * (size + 80);
+      x.fillStyle = cl.hex; x.beginPath();
+      if (x.roundRect) x.roundRect(cx, cy, size, size, 28); else x.rect(cx, cy, size, size);
+      x.fill();
+      x.fillStyle = "#ffffff"; x.font = "600 26px system-ui, sans-serif";
+      x.fillText(String(cl.name).slice(0, 18), cx + size / 2, cy + size + 38);
+    });
+    y += Math.ceil(list.length / cols) * (size + 80) + 20;
+    if (avoid && avoid.length) {
+      x.fillStyle = "#e3343f"; x.font = "700 34px system-ui, sans-serif"; x.fillText("EVITE", 540, y); y += 50;
+      x.fillStyle = "#cfcac6"; x.font = "500 34px system-ui, sans-serif";
+      y = wrapText(x, avoid.map((a) => a.name || a).join(" · "), 540, y, 940, 46) + 20;
+    }
+    x.fillStyle = "#ffffff"; x.font = "500 32px system-ui, sans-serif";
+    (lines || []).forEach((l) => { if (l && y < 1800) y = wrapText(x, l, 540, y, 940, 44) + 6; });
+    x.fillStyle = "#e3343f"; x.font = "700 28px system-ui, sans-serif";
+    x.fillText("Barone Academy · Descubra seu corte ideal", 540, 1870);
+    return c;
+  }
+  $("btnSaveColors").onclick = () => {
+    const t2 = raw.test2; if (!t2) return;
+    const card = colorCard({
+      title: "Minhas cores", subtitle: `Subtom ${t2.skinUndertone || ""}`,
+      colors: (t2.bestColors || []).map((c) => ({ name: c.name, hex: c.hex })),
+      avoid: (t2.avoidColors || []).map((n) => ({ name: n })),
+      lines: (t2.bestColors || []).map((c) => `${cap(c.name)}: ${c.garment}`),
+    });
+    shareOrDownload(card, "minhas-cores.png", "Minhas cores (Barone Academy)");
+  };
+
+  /* ---------- Sua Cartela de Cores ---------- */
+  function swatches(el, list) {
+    el.textContent = "";
+    (list || []).forEach((c) => {
+      const d = document.createElement("div"); d.className = "swatch";
+      const i = document.createElement("i"); i.style.backgroundColor = c.hex;
+      d.append(i, document.createTextNode(cap(c.name))); el.append(d);
+    });
+  }
+  function renderCartela() {
+    show($("cartelaIntro"), !cartela);
+    show($("cartelaSheet"), !!(cartela && cartela.sheet));
+    if (!cartela || !cartela.sheet) return;
+    const k = cartela.sheet;
+    $("ctSeason").textContent = k.season;
+    const chips = $("ctChips"); chips.textContent = "";
+    [`Subtom ${k.undertone}`, `Contraste ${k.contrast}`, `Intensidade ${k.intensity}`].forEach((t) => { const sp = document.createElement("span"); sp.textContent = t; chips.append(sp); });
+    $("ctExplain").textContent = k.explanation;
+    swatches($("ctColors"), k.colors);
+    swatches($("ctAvoid"), k.avoid);
+    $("ctNeutrals").textContent = `${k.neutralDark} (escuro) e ${k.neutralLight} (claro)`;
+    $("ctMetal").textContent = k.metal;
+    const beauty = $("ctBeauty"); beauty.textContent = "";
+    [["Batom", k.lipstick], ["Blush", k.blush], ["Cor de cabelo", k.hairColor]].forEach(([l, v]) => {
+      if (!v) return;
+      const p = document.createElement("p"); const b = document.createElement("b"); b.textContent = l + ": ";
+      p.append(b, document.createTextNode(v)); beauty.append(p);
+    });
+    const ol = $("ctPieces"); ol.textContent = "";
+    k.pieces.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ol.append(li); });
+    const ul = $("ctLooks"); ul.textContent = "";
+    k.looks.forEach((t, i) => { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = `Look ${i + 1} · `; li.append(b, document.createTextNode(t)); ul.append(li); });
+    show($("ctTryLoading"), !cartela.imageUrl && !cartela.tryError);
+    show($("ctTryImg"), !!cartela.imageUrl); if (cartela.imageUrl) $("ctTryImg").src = cartela.imageUrl;
+    show($("ctTryError"), !!cartela.tryError); $("ctTryError").textContent = cartela.tryError || "";
+    show($("btnCtTryDl"), !!cartela.imageUrl);
+  }
+  $("btnCartela").onclick = async () => {
+    if (!photo) return;
+    const btn = $("btnCartela"); btn.disabled = true; btn.textContent = "Montando sua cartela…";
+    show($("cartelaError"), false);
+    const base = { image: photo.b64, mimeType: "image/jpeg", mode, codes };
+    try {
+      const out = await postJSON("/api/cartela", { ...base, part: "sheet" });
+      cartela = { sheet: out.sheet, imageUrl: null, tryError: null };
+      renderCartela();
+    } catch (e) {
+      $("cartelaError").textContent = e.message; show($("cartelaError"));
+      btn.disabled = false; btn.textContent = "Gerar minha cartela de cores";
+      return;
+    }
+    try {
+      const v = await postJSON("/api/cartela", { ...base, part: "tryon", colors: cartela.sheet.colors.slice(0, 4) });
+      cartela.imageUrl = v.imageUrl;
+    } catch (e) { cartela.tryError = "Não consegui gerar a prova virtual agora. Sua cartela continua valendo."; }
+    renderCartela();
+    btn.disabled = false; btn.textContent = "Gerar minha cartela de cores";
+  };
+  function cartelaCard() {
+    const k = cartela.sheet;
+    return colorCard({
+      title: k.season, subtitle: `Subtom ${k.undertone} · contraste ${k.contrast} · metal ${k.metal}`,
+      colors: k.colors, avoid: k.avoid,
+      lines: [`Neutros: ${k.neutralDark} e ${k.neutralLight}`],
+    });
+  }
+  $("btnCtWallpaper").onclick = () => {
+    if (cartela && cartela.sheet) shareOrDownload(cartelaCard(), "minha-cartela-de-cores.png", `Minha cartela: ${cartela.sheet.season} (Barone Academy)`);
+  };
+  $("btnCtShare").onclick = () => $("btnCtWallpaper").click();
+  $("btnCtTryDl").onclick = async () => {
+    if (!cartela || !cartela.imageUrl) return;
+    try {
+      const blob = await (await fetch(cartela.imageUrl)).blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "prova-virtual-cores.jpg";
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (_) { toast("Não consegui baixar. Segure a imagem para salvar."); }
+  };
+
 
   /* ---------- Kit Cadeira Certa ---------- */
   function renderKit() {
@@ -889,7 +1121,7 @@
     const btn = $("btnKit");
     btn.disabled = true; btn.textContent = "Montando sua ficha…";
     show($("kitError"), false);
-    const base = { image: photo.b64, mimeType: "image/jpeg", mode, code: accessCode, cut: m.best, faceShape: m.t1 && m.t1.faceShape, finish: m.t1 && m.t1.finish };
+    const base = { image: photo.b64, mimeType: "image/jpeg", mode, codes, cut: m.best, faceShape: m.t1 && m.t1.faceShape, finish: m.t1 && m.t1.finish };
     const views = postJSON("/api/kit", { ...base, part: "views" });
     try {
       const out = await postJSON("/api/kit", { ...base, part: "sheet" });
@@ -985,7 +1217,7 @@
     try {
       const out = await postJSON("/api/grid", {
         image: photo.b64, mimeType: "image/jpeg",
-        faceShape: m.t1.faceShape, bestCut: m.best, bestPercent: m.bestPct, mode, code: accessCode,
+        faceShape: m.t1.faceShape, bestCut: m.best, bestPercent: m.bestPct, mode, codes,
       }, gridCtrl.signal);
       grid = { imageUrl: out.imageUrl, cuts: out.cuts };
     } catch (e) {
@@ -1080,16 +1312,18 @@
     if (!photo) return;
     btn.disabled = true; btn.textContent = "Liberando…";
     try {
-      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, code });
+      const up = code.toUpperCase();
+      const out = await postJSON("/api/analyze", { image: photo.b64, mimeType: "image/jpeg", mode, codes: [up, ...codes.filter((c) => c !== up)] });
       raw = out.data || {};
       failed = out.failedTests || [];
-      access = "full"; accessCode = code; saveCode(code);
+      access = "full"; addCode(up);
       kitAccess = !!out.kit; kit = null;
+      cartelaAccess = !!out.cartela; cartela = null;
       grid = null;
       renderResult();
     } catch (e) {
       $("unlockError").textContent = e.message; show($("unlockError"));
-      if (/inválido/i.test(e.message)) forgetCode();
+
     } finally {
       btn.disabled = false; btn.textContent = "Liberar meu resultado";
     }
@@ -1107,7 +1341,7 @@
     if (gridCtrl) gridCtrl.abort();
     photo = null; raw = {}; failed = []; grid = null; gridCtrl = null;
     mode = null; markChecked(modeBtns, null); markChecked(kidBtns, null);
-    access = "free"; kitAccess = false; kit = null; show($("salesBox")); show($("accessBox"), false); show($("modeStep"), false); show($("secLocked"), false);
+    access = "free"; kitAccess = false; kit = null; cartelaAccess = false; cartela = null; show($("salesBox")); show($("accessBox"), false); show($("modeStep"), false); show($("secLocked"), false);
     show($("kidModes"), false); $("kidConsent").checked = false; applyMode();
     inCam.value = ""; inGal.value = "";
     $("preview").removeAttribute("src");

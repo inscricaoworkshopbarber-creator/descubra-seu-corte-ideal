@@ -2,7 +2,7 @@
 // + guia de 30 dias. Só libera com código do kit (KIT_CODES).
 // part = "sheet" (texto, rápido) ou "views" (imagem, ~25 s). A foto não é salva.
 import {
-  getMode, hasKit, readPhoto, claudeJSON, normalizeCut, sendError, httpError, FACE_SHAPES_EN,
+  getMode, hasKit, codesFrom, readPhoto, claudeJSON, normalizeCut, sendError, httpError, FACE_SHAPES_EN,
 } from "./_lib.js";
 import { editImage, generateImage } from "./grid.js";
 
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
   try {
     const photo = readPhoto(req.body);
-    if (!hasKit(req.body.code)) throw httpError(403, "O Kit Cadeira Certa é liberado com o código do kit enviado após a compra.");
+    if (!hasKit(codesFrom(req.body))) throw httpError(403, "O Kit Cadeira Certa é liberado com o código do kit enviado após a compra.");
     const mode = getMode(req.body.mode);
     const cut = normalizeCut(req.body.cut, mode.cuts);
     if (!cut) throw httpError(400, "Corte não informado.");
