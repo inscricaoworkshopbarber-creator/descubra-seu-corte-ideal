@@ -20,7 +20,7 @@ dev-server.js     → servidor local opcional
 2. Framework: **Other**. Sem build command.
 3. Em **Settings → Environment Variables**, cadastre:
    - `ANTHROPIC_API_KEY` — análise da selfie (console.anthropic.com)
-   - `OPENAI_API_KEY` — imagem da grade (platform.openai.com; a conta precisa ter acesso ao `gpt-image-1`)
+   - `OPENAI_API_KEY` — imagem da grade (platform.openai.com; a conta precisa ter acesso a um modelo GPT Image (o app tenta gpt-image-2.5-flare, gpt-image-2, gpt-image-1.5 e gpt-image-1, nessa ordem))
 4. Deploy. Pronto — o link já funciona no celular.
 
 As chaves ficam só no servidor. O `index.html` não tem chave nenhuma e não tem tela de ajustes.

@@ -38,6 +38,48 @@ function buildPrompt(desc, faceShape) {
   ].join(" ");
 }
 
+// Modelos tentados em ordem: o primeiro liberado na conta é usado.
+const MODELS = [process.env.OPENAI_IMAGE_MODEL, "gpt-image-2.5-flare", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
+  .filter((m, i, a) => m && a.indexOf(m) === i);
+
+async function callImages(key, body) {
+  const r = await fetch("https://api.openai.com/v1/images/generations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const txt = await r.text();
+  let json = null;
+  try { json = JSON.parse(txt); } catch (_) {}
+  return { ok: r.ok, status: r.status, json, txt };
+}
+
+async function generateImage(key, prompt) {
+  let last = "";
+  for (const model of MODELS) {
+    const full = {
+      model, prompt, n: 1, size: "1536x1024",
+      quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
+      output_format: "jpeg", output_compression: 85,
+    };
+    let r = await callImages(key, full);
+    const msg = (r.json && r.json.error && r.json.error.message) || r.txt;
+    if (r.ok) return r.json;
+    if (r.status === 401) throw httpError(500, "Chave da OpenAI inválida no servidor (OPENAI_API_KEY).");
+    if (r.status === 429 || /billing|quota|credit/i.test(msg)) throw httpError(500, "Conta da OpenAI sem crédito ou com limite atingido.");
+    if (/model/i.test(msg) && /(not exist|not found|does not have access|verify|verified)/i.test(msg)) { last = msg; continue; }
+    // Parâmetro não aceito por esse modelo: tenta de novo só com o essencial.
+    if (r.status === 400) {
+      r = await callImages(key, { model, prompt, n: 1, size: "1536x1024" });
+      if (r.ok) return r.json;
+      last = (r.json && r.json.error && r.json.error.message) || r.txt;
+      continue;
+    }
+    throw new Error(`OpenAI ${r.status}: ${String(msg).slice(0, 300)}`);
+  }
+  throw new Error(`Nenhum modelo de imagem liberado: ${String(last).slice(0, 300)}`);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
   try {
@@ -53,26 +95,12 @@ export default async function handler(req, res) {
     const desc = await claudeJSON({ photo, prompt: DESCRIBE_PROMPT, tool: DESCRIBE_TOOL, maxTokens: 600 });
 
     // 2 e 3 · Desenhando os 12 cortes e montando a grade 4×3
-    const r = await fetch("https://api.openai.com/v1/images/generations", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-1",
-        prompt: buildPrompt(desc, faceShape),
-        size: "1536x1024",
-        quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
-        output_format: "jpeg",
-        output_compression: 85,
-        n: 1,
-      }),
-    });
-    if (!r.ok) {
-      const txt = await r.text().catch(() => "");
-      throw new Error(`OpenAI ${r.status}: ${txt.slice(0, 300)}`);
-    }
-    const out = await r.json();
+    const prompt = buildPrompt(desc, faceShape);
+    const out = await generateImage(key, prompt);
     const img = out.data && out.data[0];
-    const imageUrl = img?.b64_json ? `data:image/jpeg;base64,${img.b64_json}` : img?.url;
+    const b64 = img?.b64_json;
+    const mime = b64 && b64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
+    const imageUrl = b64 ? `data:${mime};base64,${b64}` : img?.url;
     if (!imageUrl) throw new Error("Imagem não retornada.");
 
     res.status(200).json({ imageUrl, cuts: CUTS, bestCut, bestPercent });
