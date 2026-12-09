@@ -1,7 +1,7 @@
 // analyzeSelfie — recebe só a foto, roda os 3 testes em paralelo e devolve JSON.
 // A foto não é salva em lugar nenhum: fica só na memória desta requisição.
 import {
-  CUTS, FACE_SHAPES, CUT_LIST_TEXT, readPhoto, claudeJSON, clampPct, normalizeCut, sendError, httpError,
+  CUTS, FACE_SHAPES, CUT_LIST_TEXT, readPhoto, claudeJSON, safeDetail, clampPct, normalizeCut, sendError, httpError,
 } from "./_lib.js";
 
 const cutEnum = { type: "string", enum: CUTS };
@@ -150,7 +150,9 @@ export default async function handler(req, res) {
     if (failedTests.length === wanted.length) {
       const cfg = settled.map((x) => x.reason).find((e) => e && e.status === 500);
       if (cfg) throw cfg;
-      throw httpError(502, "Não consegui analisar sua foto agora. Tente de novo em instantes.");
+      const e = httpError(502, "Não consegui analisar sua foto agora. Tente de novo em instantes.");
+      e.detail = safeDetail(settled[0].reason);
+      throw e;
     }
 
     res.status(200).json({ status: failedTests.length ? "partial" : "ok", data, failedTests });

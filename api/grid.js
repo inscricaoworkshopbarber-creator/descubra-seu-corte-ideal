@@ -46,7 +46,7 @@ export default async function handler(req, res) {
     const bestCut = normalizeCut(req.body.bestCut);
     const bestPercent = clampPct(req.body.bestPercent);
 
-    const key = process.env.OPENAI_API_KEY;
+    const key = (process.env.OPENAI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
     if (!key) throw httpError(500, "Servidor sem OPENAI_API_KEY configurada.");
 
     // 1 · Lendo suas características da selfie

@@ -81,7 +81,7 @@ export function httpError(status, message) {
 
 // Chama o Claude com visão e força a resposta estruturada (JSON) via tool use.
 export async function claudeJSON({ photo, prompt, tool, maxTokens = 1500 }) {
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = (process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) throw httpError(500, "Servidor sem ANTHROPIC_API_KEY configurada.");
 
   const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -137,8 +137,17 @@ export function normalizeCut(name) {
   return CUTS.find((c) => n.includes(strip(c)) || strip(c).includes(n)) || null;
 }
 
+// Texto técnico curto pra diagnóstico, sem nenhuma chave.
+export function safeDetail(err) {
+  const m = String((err && err.message) || err || "");
+  return m.replace(/sk-[A-Za-z0-9_\-]+/g, "[chave]").slice(0, 200);
+}
+
 export function sendError(res, err) {
   const status = err.status || 500;
   if (status >= 500) console.error(err);
-  res.status(status).json({ error: err.status ? err.message : "Não consegui concluir agora. Tente de novo em instantes." });
+  res.status(status).json({
+    error: err.status ? err.message : "Não consegui concluir agora. Tente de novo em instantes.",
+    detail: err.detail || (err.status ? undefined : safeDetail(err)),
+  });
 }
