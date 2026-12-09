@@ -32,6 +32,8 @@ As chaves ficam só no servidor. O `index.html` não tem chave nenhuma e não te
 - A checagem é feita no servidor. Cadastre na Vercel:
   - `ACCESS_CODES` — um ou mais códigos, separados por vírgula (ex.: `BARONE-7K4Q`)
   - `GREENN_CHECKOUT_URL` — link do checkout da Greenn
+  - `KIT_CODES` — códigos de quem comprou o bump **Kit Cadeira Certa** (liberam o resultado completo + ficha técnica, 3 vistas e guia de 30 dias)
+  - `KIT_CHECKOUT_URL` — opcional: link de compra avulsa do kit
 - Depois de mudar essas variáveis, faça Redeploy.
 
 ## Rodar no computador

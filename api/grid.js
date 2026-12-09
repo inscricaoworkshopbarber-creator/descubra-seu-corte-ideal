@@ -54,7 +54,7 @@ async function callImages(key, body, endpoint = "generations") {
   return { ok: r.ok, status: r.status, json, txt };
 }
 
-async function generateImage(key, prompt) {
+export async function generateImage(key, prompt) {
   let last = "";
   for (const model of MODELS) {
     const full = {
@@ -97,7 +97,7 @@ function buildEditPrompt(desc, faceShape, mode) {
 const EDIT_MODELS = [process.env.OPENAI_IMAGE_EDIT_MODEL, "gpt-image-2.6-sunburst", "gpt-image-2.5-sunburst", "gpt-image-1.5", "gpt-image-2"]
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
-async function editImage(key, prompt, photo) {
+export async function editImage(key, prompt, photo) {
   let last = "";
   for (const model of EDIT_MODELS) {
     const body = {

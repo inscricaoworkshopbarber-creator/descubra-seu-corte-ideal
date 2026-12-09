@@ -2,7 +2,7 @@
 // roda os 3 testes em paralelo e devolve JSON.
 // A foto não é salva em lugar nenhum: fica só na memória desta requisição.
 import {
-  FACE_SHAPES, getMode, cutListText, hasAccess, readPhoto, claudeJSON, safeDetail, clampPct, normalizeCut, sendError, httpError,
+  FACE_SHAPES, getMode, cutListText, hasAccess, hasKit, readPhoto, claudeJSON, safeDetail, clampPct, normalizeCut, sendError, httpError,
 } from "./_lib.js";
 
 const pct = { type: "integer", minimum: 0, maximum: 100 };
@@ -239,7 +239,7 @@ export default async function handler(req, res) {
       throw e;
     }
 
-    res.status(200).json({ status: failedTests.length ? "partial" : "ok", access: "full", mode: mode.key, cuts: mode.cuts, data, failedTests, detail: failedTests.length ? failDetail : undefined });
+    res.status(200).json({ status: failedTests.length ? "partial" : "ok", access: "full", kit: hasKit(code), mode: mode.key, cuts: mode.cuts, data, failedTests, detail: failedTests.length ? failDetail : undefined });
   } catch (err) {
     sendError(res, err);
   }

@@ -16,6 +16,7 @@ const routes = {
   "/api/analyze": () => import("./api/analyze.js"),
   "/api/grid": () => import("./api/grid.js"),
   "/api/config": () => import("./api/config.js"),
+  "/api/kit": () => import("./api/kit.js"),
 };
 
 http.createServer(async (req, res) => {

@@ -195,6 +195,13 @@
   .locked .lock-list { margin: 8px 0 12px; padding-left: 18px; color: var(--muted); }
   .access-box { max-width: 420px; margin: 0 auto 16px; }
   .ok-note { color: var(--gold); font-weight: 700; font-size: 14px; margin-top: 8px; }
+  .kit-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--on-gold); background: var(--gold); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+  .kit-steps { margin: 8px 0 12px; padding-left: 22px; display: grid; gap: 6px; }
+  .kit-h { font-weight: 800; margin: 14px 0 4px; font-size: 15px; }
+  .kit-views { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); margin: 8px 0; }
+  .kit-ph { width: 100%; aspect-ratio: 3 / 2; border-radius: 12px; border: 1px dashed var(--line); display: grid; place-items: center; background: var(--bg); margin: 8px 0; }
+  .weeks { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 8px; }
+  .weeks b { color: var(--gold); }
   .toast {
     position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600;
@@ -394,6 +401,50 @@
       <button class="outline" id="btnCopyScript" type="button" style="width:100%">Copiar o que falar</button>
     </section>
 
+    <section class="card" id="secKit" hidden>
+      <span class="kit-badge">KIT CADEIRA CERTA</span>
+      <h2>Ficha técnica do seu corte</h2>
+      <div id="kitIntro">
+        <p class="muted">Leve pro profissional a ficha com medidas, as 3 vistas do corte em você (frente, lado e nuca) e o guia dos próximos 30 dias.</p>
+        <button class="primary" id="btnKit" type="button" style="width:100%">Gerar minha ficha técnica</button>
+        <p class="fine">A ficha sai em segundos; as 3 vistas levam até 1 minuto.</p>
+      </div>
+      <p class="error" id="kitError" role="alert" hidden></p>
+      <div id="kitSheet" hidden>
+        <p id="kitSummary"></p>
+        <div class="kit-h">Passo a passo pro profissional</div>
+        <ol class="kit-steps" id="kitSteps"></ol>
+        <p><b>Ferramentas:</b> <span id="kitTools"></span></p>
+        <p><b>Cuidado:</b> <span id="kitMistake"></span></p>
+        <p id="kitFinishNote" class="muted"></p>
+        <div class="kit-h">3 vistas do corte em você</div>
+        <div class="kit-ph" id="kitViewsLoading"><div class="spinner small" role="status" aria-label="Gerando vistas"></div></div>
+        <img class="kit-views" id="kitViews" alt="Seu corte visto de frente, de lado e de costas" hidden>
+        <p class="error" id="kitViewsError" hidden></p>
+        <div class="kit-h">Seus próximos 30 dias</div>
+        <p><b>Finalização em casa:</b> <span id="kitFinish"></span></p>
+        <p><b>Produto:</b> <span id="kitProduct"></span></p>
+        <ul class="weeks">
+          <li><b>Semana 1 ·</b> <span id="kitW1"></span></li>
+          <li><b>Semanas 2 e 3 ·</b> <span id="kitW2"></span></li>
+          <li><b>Semana 4 ·</b> <span id="kitW4"></span></li>
+        </ul>
+        <p style="margin-top:10px"><b>Manutenção:</b> volte em <span id="kitWeeks"></span> semanas.</p>
+        <div class="grid-actions">
+          <button class="outline" id="btnKitShare" type="button">Enviar pro profissional</button>
+          <button class="outline" id="btnKitDl" type="button">Baixar as 3 vistas</button>
+          <button class="ghost full" id="btnKitCopy" type="button">Copiar a ficha</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="secKitOffer" hidden>
+      <span class="kit-badge">KIT CADEIRA CERTA</span>
+      <h2>Não deixe o profissional adivinhar</h2>
+      <p class="muted">Ficha técnica com medidas, seu corte visto de frente, lado e nuca, e o guia dos próximos 30 dias.</p>
+      <a class="btn primary" id="btnKitBuy" href="#" target="_blank" rel="noopener" style="width:100%">Quero o Kit Cadeira Certa</a>
+    </section>
+
     <section class="card" id="secGrid">
       <h2>Sua grade · 12 cortes</h2>
       <div id="gridIntro">
@@ -477,6 +528,8 @@
   fetch("/api/config").then((r) => r.json()).then((c) => {
     gridEnabled = c.gridEnabled !== false;
     checkoutUrl = c.checkoutUrl || null;
+    kitCheckoutUrl = c.kitCheckoutUrl || null;
+    if (kitCheckoutUrl) $("btnKitBuy").href = kitCheckoutUrl;
     ["btnBuy", "btnBuy2"].forEach((id) => { if (checkoutUrl) $(id).href = checkoutUrl; });
     if (!$("result").hidden) renderResult(true);
   }).catch(() => {});
@@ -488,6 +541,9 @@
   function saveCode(c) { try { localStorage.setItem(CODE_KEY, c); } catch (_) {} }
   function forgetCode() { try { localStorage.removeItem(CODE_KEY); } catch (_) {} }
   let accessCode = savedCode();
+  let kitAccess = false;     // comprou o bump Kit Cadeira Certa
+  let kitCheckoutUrl = null;
+  let kit = null;            // { sheet, imageUrl, viewsError }
 
   function onBuyClick(e) {
     if (!checkoutUrl) { e.preventDefault(); toast("Link de compra em breve."); }
@@ -628,6 +684,7 @@
       raw = out.data || {};
       failed = out.failedTests || [];
       access = out.access === "full" ? "full" : "free";
+      kitAccess = !!out.kit; kit = null;
       if (access === "full") { accessCode = code; saveCode(code); }
       grid = null;
       renderResult();
@@ -681,7 +738,7 @@
     const f = raw.free || {};
     show($("home"), false);
     show($("result"));
-    ["heroSec", "partialBanner", "resultError", "secSecond", "secAvoid", "secColors", "secScript", "secGrid", "btnBarber", "btnWa", "btnCopy"].forEach((id) => show($(id), false));
+    ["heroSec", "partialBanner", "resultError", "secSecond", "secAvoid", "secColors", "secScript", "secKit", "secKitOffer", "secGrid", "btnBarber", "btnWa", "btnCopy"].forEach((id) => show($(id), false));
     show($("secFace"));
     $("faceShape").textContent = cap(f.faceShape);
     $("faceReason").textContent = f.faceShapeReason || "";
@@ -773,6 +830,11 @@
       show($("avoidLine"), av.length > 0);
     }
 
+    // Kit Cadeira Certa
+    show($("secKit"), kitAccess && !!(m.best && m.t1));
+    show($("secKitOffer"), !kitAccess && !!kitCheckoutUrl && !!m.best);
+    renderKit();
+
     // Grade só faz sentido com o melhor corte e o formato do rosto.
     show($("secGrid"), gridEnabled && !!(m.best && m.t1));
     renderGrid();
@@ -796,6 +858,95 @@
   }
 
   const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : "");
+
+  /* ---------- Kit Cadeira Certa ---------- */
+  function renderKit() {
+    show($("kitIntro"), !kit);
+    show($("kitSheet"), !!(kit && kit.sheet));
+    if (!kit || !kit.sheet) return;
+    const k = kit.sheet;
+    $("kitSummary").textContent = k.summary;
+    const ol = $("kitSteps"); ol.textContent = "";
+    k.steps.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ol.append(li); });
+    $("kitTools").textContent = k.tools;
+    $("kitMistake").textContent = k.commonMistake;
+    $("kitFinishNote").textContent = k.finishNote;
+    $("kitFinish").textContent = k.finishHowTo;
+    $("kitProduct").textContent = k.productType;
+    $("kitW1").textContent = k.week1; $("kitW2").textContent = k.week2to3; $("kitW4").textContent = k.week4;
+    $("kitWeeks").textContent = k.maintenanceWeeks;
+    show($("kitViewsLoading"), !kit.imageUrl && !kit.viewsError);
+    show($("kitViews"), !!kit.imageUrl);
+    if (kit.imageUrl) $("kitViews").src = kit.imageUrl;
+    show($("kitViewsError"), !!kit.viewsError);
+    $("kitViewsError").textContent = kit.viewsError || "";
+    show($("btnKitDl"), !!kit.imageUrl);
+  }
+
+  $("btnKit").onclick = async () => {
+    const m = merged();
+    if (!photo || !m.best) return;
+    const btn = $("btnKit");
+    btn.disabled = true; btn.textContent = "Montando sua ficha…";
+    show($("kitError"), false);
+    const base = { image: photo.b64, mimeType: "image/jpeg", mode, code: accessCode, cut: m.best, faceShape: m.t1 && m.t1.faceShape, finish: m.t1 && m.t1.finish };
+    const views = postJSON("/api/kit", { ...base, part: "views" });
+    try {
+      const out = await postJSON("/api/kit", { ...base, part: "sheet" });
+      kit = { sheet: out.sheet, imageUrl: null, viewsError: null };
+      renderKit();
+    } catch (e) {
+      $("kitError").textContent = e.message; show($("kitError"));
+      btn.disabled = false; btn.textContent = "Gerar minha ficha técnica";
+      return;
+    }
+    try { const v = await views; kit.imageUrl = v.imageUrl; }
+    catch (e) { kit.viewsError = "Não consegui gerar as 3 vistas agora. A ficha continua valendo."; }
+    renderKit();
+    btn.disabled = false; btn.textContent = "Gerar minha ficha técnica";
+  };
+
+  function kitText() {
+    if (!kit || !kit.sheet) return "";
+    const k = kit.sheet; const m = merged();
+    return [
+      `Ficha técnica — ${m.best} (Kit Cadeira Certa · Barone Academy)`,
+      k.summary, "",
+      ...k.steps.map((t, i) => `${i + 1}. ${t}`), "",
+      `Ferramentas: ${k.tools}`,
+      `Cuidado: ${k.commonMistake}`,
+      k.finishNote ? k.finishNote : "",
+      `Manutenção: a cada ${k.maintenanceWeeks} semanas.`,
+    ].filter((x) => x !== undefined).join("\n").trim();
+  }
+  $("btnKitCopy").onclick = async () => {
+    const btn = $("btnKitCopy");
+    if (await copyText(kitText())) { btn.textContent = "Copiado"; setTimeout(() => { btn.textContent = "Copiar a ficha"; }, 2000); }
+  };
+  $("btnKitDl").onclick = async () => {
+    if (!kit || !kit.imageUrl) return;
+    try {
+      const blob = await (await fetch(kit.imageUrl)).blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "meu-corte-3-vistas.jpg";
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (_) { toast("Não consegui baixar. Segure a imagem para salvar."); }
+  };
+  $("btnKitShare").onclick = async () => {
+    const text = kitText();
+    try {
+      if (kit && kit.imageUrl && navigator.canShare) {
+        const blob = await (await fetch(kit.imageUrl)).blob();
+        const file = new File([blob], "meu-corte-3-vistas.jpg", { type: blob.type || "image/jpeg" });
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+      }
+      if (navigator.share) { await navigator.share({ text }); return; }
+      throw new Error("sem share");
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      if (await copyText(text)) toast("Ficha copiada! Cole no WhatsApp do profissional.");
+    }
+  };
 
   /* ---------- Grade ---------- */
   function renderGrid() {
@@ -933,6 +1084,7 @@
       raw = out.data || {};
       failed = out.failedTests || [];
       access = "full"; accessCode = code; saveCode(code);
+      kitAccess = !!out.kit; kit = null;
       grid = null;
       renderResult();
     } catch (e) {
@@ -955,7 +1107,7 @@
     if (gridCtrl) gridCtrl.abort();
     photo = null; raw = {}; failed = []; grid = null; gridCtrl = null;
     mode = null; markChecked(modeBtns, null); markChecked(kidBtns, null);
-    access = "free"; show($("salesBox")); show($("accessBox"), false); show($("modeStep"), false); show($("secLocked"), false);
+    access = "free"; kitAccess = false; kit = null; show($("salesBox")); show($("accessBox"), false); show($("modeStep"), false); show($("secLocked"), false);
     show($("kidModes"), false); $("kidConsent").checked = false; applyMode();
     inCam.value = ""; inGal.value = "";
     $("preview").removeAttribute("src");

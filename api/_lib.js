@@ -81,11 +81,11 @@ export function readPhoto(body) {
 
 // Códigos de acesso ficam só no servidor (variável ACCESS_CODES, separados por vírgula).
 // Sem nenhum código configurado, nada é liberado (falha fechada).
-export function hasAccess(code) {
+function codeIn(code, envList) {
   const norm = (x) => String(x || "").trim().toUpperCase().replace(/\s+/g, "");
   const given = norm(code);
   if (!given) return false;
-  const codes = String(process.env.ACCESS_CODES || "").split(",").map(norm).filter(Boolean);
+  const codes = String(envList || "").split(",").map(norm).filter(Boolean);
   let ok = false;
   for (const c of codes) {
     if (c.length !== given.length) continue;
@@ -94,6 +94,15 @@ export function hasAccess(code) {
     if (diff === 0) ok = true;
   }
   return ok;
+}
+
+// KIT_CODES: códigos de quem comprou o bump Kit Cadeira Certa (também liberam o resultado completo).
+export function hasKit(code) {
+  return codeIn(code, process.env.KIT_CODES);
+}
+
+export function hasAccess(code) {
+  return codeIn(code, process.env.ACCESS_CODES) || hasKit(code);
 }
 
 export function httpError(status, message) {

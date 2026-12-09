@@ -5,5 +5,6 @@ export default function handler(req, res) {
   res.status(200).json({
     gridEnabled: Boolean(process.env.OPENAI_API_KEY),
     checkoutUrl: /^https:\/\//.test(url) ? url : null,
+    kitCheckoutUrl: /^https:\/\//.test(String(process.env.KIT_CHECKOUT_URL || "")) ? String(process.env.KIT_CHECKOUT_URL).trim() : null,
   });
 }
