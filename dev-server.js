@@ -15,6 +15,7 @@ if (existsSync(".env.local")) {
 const routes = {
   "/api/analyze": () => import("./api/analyze.js"),
   "/api/grid": () => import("./api/grid.js"),
+  "/api/config": () => import("./api/config.js"),
 };
 
 http.createServer(async (req, res) => {

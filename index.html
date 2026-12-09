@@ -340,6 +340,11 @@
   let failed = [];
   let grid = null;         // { imageUrl, cuts }
   let gridCtrl = null;
+  let gridEnabled = true;   // o servidor diz se a grade está ligada
+  fetch("/api/config").then((r) => r.json()).then((c) => {
+    gridEnabled = c.gridEnabled !== false;
+    if (!$("result").hidden) renderResult(true);
+  }).catch(() => {});
 
   /* ---------- Foto ---------- */
   const inCam = $("inCam"), inGal = $("inGal");
@@ -527,7 +532,7 @@
     }
 
     // Grade só faz sentido com o melhor corte e o formato do rosto.
-    show($("secGrid"), !!(m.best && m.t1));
+    show($("secGrid"), gridEnabled && !!(m.best && m.t1));
     renderGrid();
 
     const share = shareText();
