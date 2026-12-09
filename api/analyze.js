@@ -40,26 +40,24 @@ function buildTests(mode) {
             secondOptionCut: cutEnum,
             secondOptionPercent: pct,
             secondOptionWhen: { type: "string", description: "Quando a segunda opção é a melhor escolha." },
-            topCuts: {
-              type: "array", minItems: 3, maxItems: 3,
-              items: { type: "object", properties: { cut: cutEnum, matchPercent: pct }, required: ["cut", "matchPercent"] },
-            },
-            avoidCuts: {
-              type: "array", minItems: 2, maxItems: 2,
-              items: { type: "object", properties: { cut: cutEnum, reason: { type: "string" } }, required: ["cut", "reason"] },
-            },
+            // Campos planos (sem listas aninhadas): a IA preenche com mais confiabilidade.
+            top1Cut: cutEnum, top1Percent: pct,
+            top2Cut: cutEnum, top2Percent: pct,
+            top3Cut: cutEnum, top3Percent: pct,
+            avoid1Cut: cutEnum, avoid1Reason: { type: "string", description: "Motivo ligado ao formato do rosto." },
+            avoid2Cut: cutEnum, avoid2Reason: { type: "string", description: "Motivo ligado ao formato do rosto." },
             finish: { type: "string", description: isMasc ? "Barba ideal: formato, comprimento e contorno." : "Acabamento ideal: volume, franja e repartição." },
             proScript: { type: "string", description: `O que falar ao ${mode.pro}, em primeira pessoa.` },
           },
-          required: ["faceVisible", "faceShape", "faceShapeReason", "dominantThird", "bestMatchCut", "bestMatchPercent", "bestMatchReason", "secondOptionCut", "secondOptionPercent", "secondOptionWhen", "topCuts", "avoidCuts", "finish", "proScript"],
+          required: ["faceVisible", "faceShape", "faceShapeReason", "dominantThird", "bestMatchCut", "bestMatchPercent", "bestMatchReason", "secondOptionCut", "secondOptionPercent", "secondOptionWhen", "top1Cut", "top1Percent", "top2Cut", "top2Percent", "top3Cut", "top3Percent", "avoid1Cut", "avoid1Reason", "avoid2Cut", "avoid2Reason", "finish", "proScript"],
         },
       },
     },
     2: {
       prompt:
-        `Analise o tom de pele de ${mode.subjectPt} nesta foto. Determine o subtom (quente, frio ou neutro). Liste até 5 cores de roupa que mais valorizam esse tom de pele, cada uma com uma peça onde ela funciona. Liste até 3 cores que deve evitar. Responda só em JSON com os campos: skinUndertone, bestColors (até 5, cada um com name e garment), avoidColors (até 3).` +
+        `Analise o tom de pele de ${mode.subjectPt} nesta foto. Determine o subtom (quente, frio ou neutro). Liste até 5 cores de roupa que mais valorizam esse tom de pele, cada uma com uma peça onde ela funciona. Liste até 3 cores que deve evitar. Responda só em JSON com os campos: skinUndertone, color1Name/color1Garment/color1Hex até color5 (até 5 cores), avoid1Color até avoid3Color (até 3).` +
         (mode.kid ? " É uma criança: só cores de roupa, naturais e alegres; nada de tintura de cabelo nem maquiagem. Linguagem simples, para os pais." : "") +
-        "\nEm cada cor, inclua também hex (código #RRGGBB aproximado da cor). Nomes de cor e peças em português do Brasil (ex.: camiseta, camisa, blusa, vestido, blazer).",
+        "\nEm cada cor, inclua também o hex (código #RRGGBB aproximado da cor). Nomes de cor e peças em português do Brasil (ex.: camiseta, camisa, blusa, vestido, blazer).",
       tool: {
         name: "teste_cores",
         description: "Resultado do Teste 2 (cores).",
@@ -67,17 +65,17 @@ function buildTests(mode) {
           type: "object",
           properties: {
             skinUndertone: { type: "string", enum: ["quente", "frio", "neutro"] },
-            bestColors: {
-              type: "array", minItems: 1, maxItems: 5,
-              items: {
-                type: "object",
-                properties: { name: { type: "string" }, garment: { type: "string" }, hex: { type: "string" } },
-                required: ["name", "garment", "hex"],
-              },
-            },
-            avoidColors: { type: "array", maxItems: 3, items: { type: "string" } },
+            // Campos planos: até 5 cores boas e 3 a evitar.
+            color1Name: { type: "string" }, color1Garment: { type: "string" }, color1Hex: { type: "string", description: "#RRGGBB" },
+            color2Name: { type: "string" }, color2Garment: { type: "string" }, color2Hex: { type: "string", description: "#RRGGBB" },
+            color3Name: { type: "string" }, color3Garment: { type: "string" }, color3Hex: { type: "string", description: "#RRGGBB" },
+            color4Name: { type: "string" }, color4Garment: { type: "string" }, color4Hex: { type: "string", description: "#RRGGBB" },
+            color5Name: { type: "string" }, color5Garment: { type: "string" }, color5Hex: { type: "string", description: "#RRGGBB" },
+            avoid1Color: { type: "string" },
+            avoid2Color: { type: "string" },
+            avoid3Color: { type: "string" },
           },
-          required: ["skinUndertone", "bestColors", "avoidColors"],
+          required: ["skinUndertone", "color1Name", "color1Garment", "color1Hex"],
         },
       },
     },
@@ -115,6 +113,14 @@ function asArray(v) {
 
 function clean(n, d, mode) {
   const nc = (x) => normalizeCut(x, mode.cuts);
+  if (n === 1) {
+    if (d.top1Cut && !d.topCuts) d.topCuts = [1, 2, 3].map((i) => ({ cut: d[`top${i}Cut`], matchPercent: d[`top${i}Percent`] })).filter((t) => t.cut);
+    if (d.avoid1Cut && !d.avoidCuts) d.avoidCuts = [1, 2].map((i) => ({ cut: d[`avoid${i}Cut`], reason: d[`avoid${i}Reason`] })).filter((a) => a.cut);
+  }
+  if (n === 2) {
+    if (d.color1Name && !d.bestColors) d.bestColors = [1, 2, 3, 4, 5].map((i) => ({ name: d[`color${i}Name`], garment: d[`color${i}Garment`], hex: d[`color${i}Hex`] })).filter((c) => c.name);
+    if (!d.avoidColors) d.avoidColors = [1, 2, 3].map((i) => d[`avoid${i}Color`]).filter(Boolean);
+  }
   if (n === 1) {
     return {
       faceVisible: d.faceVisible !== false,
