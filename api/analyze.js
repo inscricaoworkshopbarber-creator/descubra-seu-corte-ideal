@@ -159,12 +159,14 @@ export default async function handler(req, res) {
 
     const data = {};
     const failedTests = [];
+    const failDetail = {};
     settled.forEach((s, i) => {
       const n = wanted[i];
       if (s.status === "fulfilled") data["test" + n] = s.value;
       else {
         console.error(`Teste ${n} falhou:`, s.reason);
         failedTests.push(n);
+        failDetail[n] = safeDetail(s.reason);
       }
     });
 
@@ -179,7 +181,7 @@ export default async function handler(req, res) {
       throw e;
     }
 
-    res.status(200).json({ status: failedTests.length ? "partial" : "ok", mode: mode.key, cuts: mode.cuts, data, failedTests });
+    res.status(200).json({ status: failedTests.length ? "partial" : "ok", mode: mode.key, cuts: mode.cuts, data, failedTests, detail: failedTests.length ? failDetail : undefined });
   } catch (err) {
     sendError(res, err);
   }
