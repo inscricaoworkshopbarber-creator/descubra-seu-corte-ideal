@@ -42,8 +42,8 @@ function buildPrompt(desc, faceShape) {
 const MODELS = [process.env.OPENAI_IMAGE_MODEL, "gpt-image-2.5-flare", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
-async function callImages(key, body) {
-  const r = await fetch("https://api.openai.com/v1/images/generations", {
+async function callImages(key, body, endpoint = "generations") {
+  const r = await fetch(`https://api.openai.com/v1/images/${endpoint}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -80,6 +80,44 @@ async function generateImage(key, prompt) {
   throw new Error(`Nenhum modelo de imagem liberado: ${String(last).slice(0, 300)}`);
 }
 
+function buildEditPrompt(desc, faceShape) {
+  const shape = FACE_SHAPES_EN[faceShape] || desc.faceShape;
+  const panels = CUTS_EN.map((c, i) => `panel ${i + 1}: ${c}`).join("; ");
+  return [
+    "Use the attached selfie as the identity reference. Create ONE photorealistic image: a clean grid of 4 columns by 3 rows (12 equal panels) with thin uniform gutters.",
+    "Every panel shows THIS EXACT SAME PERSON from the photo — preserve his real face exactly: same facial structure, " + shape + " face shape, eyes, eyebrows, nose, lips, ears, skin tone, skin texture, age and expression. Keep his current beard exactly as in the photo. Do not beautify, slim, age or change the face in any way.",
+    "Front-facing head-and-shoulders portrait, same lighting, same warm neutral beige background and same plain dark crew-neck t-shirt in every panel. ONLY the hairstyle changes, keeping his natural hair color (" + desc.hairColor + ") and texture (" + desc.hairTexture + ") where the cut allows.",
+    `Panels in reading order (left to right, top to bottom) — ${panels}.`,
+    "Absolutely no text, letters, numbers, labels, captions, logos or watermarks anywhere in the image.",
+  ].join(" ");
+}
+
+// Edição com a selfie como referência: o rosto fica muito mais fiel.
+const EDIT_MODELS = [process.env.OPENAI_IMAGE_EDIT_MODEL, "gpt-image-2.6-sunburst", "gpt-image-2.5-sunburst", "gpt-image-1.5", "gpt-image-2"]
+  .filter((m, i, a) => m && a.indexOf(m) === i);
+
+async function editImage(key, prompt, photo) {
+  let last = "";
+  for (const model of EDIT_MODELS) {
+    const body = {
+      model, prompt, n: 1, size: "1536x1024",
+      images: [{ image_url: `data:${photo.mimeType};base64,${photo.data}` }],
+      quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
+      output_format: "jpeg", output_compression: 85,
+    };
+    if (model === "gpt-image-1.5") body.input_fidelity = "high";
+    let r = await callImages(key, body, "edits");
+    const msg = (r.json && r.json.error && r.json.error.message) || r.txt;
+    if (r.ok) return r.json;
+    if (r.status === 401) throw httpError(500, "Chave da OpenAI inválida no servidor (OPENAI_API_KEY).");
+    if (r.status === 429 || /billing|quota|credit/i.test(msg)) throw httpError(500, "Conta da OpenAI sem crédito ou com limite atingido.");
+    if (/safety|moderation|rejected/i.test(msg)) throw httpError(422, "A IA de imagem recusou essa foto. Tente outra selfie, de frente e com boa luz.");
+    last = msg;
+  }
+  console.error("Edição indisponível, usando texto-para-imagem:", String(last).slice(0, 300));
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
   try {
@@ -95,8 +133,8 @@ export default async function handler(req, res) {
     const desc = await claudeJSON({ photo, prompt: DESCRIBE_PROMPT, tool: DESCRIBE_TOOL, maxTokens: 600 });
 
     // 2 e 3 · Desenhando os 12 cortes e montando a grade 4×3
-    const prompt = buildPrompt(desc, faceShape);
-    const out = await generateImage(key, prompt);
+    // Primeiro tenta editar a partir da selfie (rosto fiel); se não der, gera por texto.
+    const out = (await editImage(key, buildEditPrompt(desc, faceShape), photo)) || (await generateImage(key, buildPrompt(desc, faceShape)));
     const img = out.data && out.data[0];
     const b64 = img?.b64_json;
     const mime = b64 && b64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
