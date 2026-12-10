@@ -1,0 +1,5 @@
+# Cloudflare Pages: a pasta raiz é o site (index.html) e /functions são as rotas /api/*.
+name = "descubra-seu-corte-ideal"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
